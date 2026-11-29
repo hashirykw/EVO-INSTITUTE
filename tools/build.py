@@ -21,7 +21,7 @@ PLAY = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"
 
 # ---------------------------------------------------------------- generators
 def person(f, cls='person card', tag=None):
-    ph = f'<img src="{f["photo"]}" alt="{e(f["short"])}" loading="lazy">' if f.get('photo') else f'<div class="ini">{e(f.get("initials", f["name"][0]))}</div>'
+    ph = f'<img src="{f["photo"]}" alt="{e(f["short"])}" loading="lazy" decoding="async">' if f.get('photo') else f'<div class="ini">{e(f.get("initials", f["name"][0]))}</div>'
     codes = ''.join(f'<span class="chip">{e(c)}</span>' for c in f.get('codes', []))
     t = tag or (f'<span class="chip" style="background:rgba(12,11,9,.55);color:#fff;border-color:rgba(255,255,255,.25)"><span class="dot"></span>Co-founder</span>' if f.get('founder') else '')
     return f'''<article class="{cls}{' mono-card' if not f.get('photo') else ''}" data-faculty="{f['id']}" data-sub="{e(f['subject'])}" data-founder="{'1' if f.get('founder') else '0'}" data-rv aria-label="{e(f['short'])}, {e(f['subject'])}">
@@ -73,19 +73,19 @@ LEDGER_ROWS = [
 def arches():
     out = []
     for i, f in enumerate(cfg['faculty']):
-        img = f'<img src="{f["photo"]}" alt="{e(f["short"])}" loading="lazy">' if f.get('photo') else f'<span class="ini">{e(f.get("initials", f["name"][0]))}</span>'
+        img = f'<img src="{f["photo"]}" alt="{e(f["short"])}" loading="lazy" decoding="async">' if f.get('photo') else f'<span class="ini">{e(f.get("initials", f["name"][0]))}</span>'
         out.append(f'<button class="arch {"o" if i % 2 == 0 else "k"}" data-faculty="{f["id"]}" data-rv style="--i:{i}">{img}<span class="ar-n"><b>{e(f["short"])}</b><small>{e(f["role"])}</small></span></button>')
     return ''.join(out)
 
 def ledger():
     rows = ''.join(f'<li data-rv><span class="lg-n">{["I","II","III","IV","V","VI"][i]}</span><h4>{t}</h4><p>{d}</p><span class="lg-line"></span></li>' for i, (t, d) in enumerate(LEDGER_ROWS))
-    return f'''<div class="ledger"><figure class="lg-photo" data-rv><img src="/assets/img/photos/boardroom-osama.webp" alt="Sir Osama Musani in EVO's boardroom during the Morning Program launch film" loading="lazy"><figcaption>From the launch film · EVO boardroom</figcaption></figure><ol class="lg-list" data-rv-group>{rows}</ol></div>
+    return f'''<div class="ledger"><figure class="lg-photo" data-rv><img src="/assets/img/photos/boardroom-osama.webp" alt="Sir Osama Musani in EVO's boardroom during the Morning Program launch film" loading="lazy" decoding="async"><figcaption>From the launch film · EVO boardroom</figcaption></figure><ol class="lg-list" data-rv-group>{rows}</ol></div>
     <div class="btn-row" style="margin-top:30px"><a class="btn primary" href="/register?program=morning">Register interest</a><a class="btn ghost" data-wa="Assalam-o-Alaikum, I want to know more about EVO's O Level Morning Program (timings, subjects and fee)." href="#">Ask on WhatsApp</a></div>'''
 
 def modes():
     return f'''<div class="modes2" data-rv-group>
-      <article class="m2 m2-campus" data-rv><img src="/assets/img/photos/facade-dusk.webp" alt="The EVO Institute building in Bahadurabad at dusk" loading="lazy"><div class="m2-glass"><span class="eyebrow">Physical · Bahadurabad</span><h3>EVO <span class="it">Campus</span></h3><p>Projector classrooms, a silent study room, a prayer area, and a courtyard with table tennis, foosball and Chatakh between lessons.</p><ul class="m2-tags"><li>Classrooms</li><li>Silent study</li><li>Prayer area</li><li>Game zone</li></ul><div class="btn-row"><a class="btn sm primary" href="/campus">Walk the campus</a><a class="btn sm glass" data-wa="Assalam-o-Alaikum, I want to visit the EVO campus." href="#">Book a visit</a></div></div></article>
-      <article class="m2 m2-online" data-rv><img src="/assets/img/photos/lecture-hall.webp" alt="A full EVO lecture, the same classes streamed live on NexGen-Ed" loading="lazy"><div class="m2-glass"><span class="eyebrow">Online · NexGen-Ed</span><h3>NexGen<span class="it">-Ed</span></h3><p>EVO’s online arm: live classes on a weekly schedule, every class recorded, topical past papers, notes and query support, from anywhere.</p><ul class="m2-tags"><li>Live classes</li><li>Recordings</li><li>Past papers</li><li>Query support</li></ul><div class="btn-row"><a class="btn sm primary" data-wa="Assalam-o-Alaikum, I want to ask about online classes at NexGen-Ed." data-online href="#">WhatsApp NexGen-Ed</a><a class="btn sm glass" href="/register">Register</a></div></div></article>
+      <article class="m2 m2-campus" data-rv><img src="/assets/img/photos/facade-dusk.webp" alt="The EVO Institute building in Bahadurabad at dusk" loading="lazy" decoding="async"><div class="m2-glass"><span class="eyebrow">Physical · Bahadurabad</span><h3>EVO <span class="it">Campus</span></h3><p>Projector classrooms, a silent study room, a prayer area, and a courtyard with table tennis, foosball and Chatakh between lessons.</p><ul class="m2-tags"><li>Classrooms</li><li>Silent study</li><li>Prayer area</li><li>Game zone</li></ul><div class="btn-row"><a class="btn sm primary" href="/campus">Walk the campus</a><a class="btn sm glass" data-wa="Assalam-o-Alaikum, I want to visit the EVO campus." href="#">Book a visit</a></div></div></article>
+      <article class="m2 m2-online" data-rv><img src="/assets/img/photos/lecture-hall.webp" alt="A full EVO lecture, the same classes streamed live on NexGen-Ed" loading="lazy" decoding="async"><div class="m2-glass"><span class="eyebrow">Online · NexGen-Ed</span><h3>NexGen<span class="it">-Ed</span></h3><p>EVO’s online arm: live classes on a weekly schedule, every class recorded, topical past papers, notes and query support, from anywhere.</p><ul class="m2-tags"><li>Live classes</li><li>Recordings</li><li>Past papers</li><li>Query support</li></ul><div class="btn-row"><a class="btn sm primary" data-wa="Assalam-o-Alaikum, I want to ask about online classes at NexGen-Ed." data-online href="#">WhatsApp NexGen-Ed</a><a class="btn sm glass" href="/register">Register</a></div></div></article>
     </div>'''
 
 
@@ -99,7 +99,7 @@ TILES = [
     ('c-g', 'building-night', 'After dark', 'EVO | NexGen-Ed, lit up'),
 ]
 def mosaic():
-    return ''.join(f'''<div class="tile {c}" data-video="/assets/video/{v}.mp4" data-title="{e(t)}" data-sub="{e(s)}" data-rv><img src="/assets/img/campus/{v}.webp" alt="{e(t)} at EVO Institute" loading="lazy"><div class="lbl"><div><b>{e(t)}</b><small>{e(s)}</small></div><span class="play">{PLAY}</span></div></div>''' for c, v, t, s in TILES)
+    return ''.join(f'''<div class="tile {c}" data-video="/assets/video/{v}.mp4" data-title="{e(t)}" data-sub="{e(s)}" data-rv><img src="/assets/img/campus/{v}.webp" alt="{e(t)} at EVO Institute" loading="lazy" decoding="async"><div class="lbl"><div><b>{e(t)}</b><small>{e(s)}</small></div><span class="play">{PLAY}</span></div></div>''' for c, v, t, s in TILES)
 
 LIFE = [
     ('trophy', 'trophy', 'Titan Sports Fest 4.0', 'Champions', 'EVO’s first championship trophy.'),
@@ -113,8 +113,8 @@ def life():
     out = []
     for i, (img, vid, k, t, p) in enumerate(LIFE):
         v = f' data-video="/assets/video/{vid}.mp4" data-title="{e(k)} · {e(t)}" data-sub="{e(p)}"' if vid else ''
-        out.append(f'<article class="ev"{v} data-rv><img src="/assets/img/campus/{img}.webp" alt="{e(k)} {e(t)}" loading="lazy"><span class="no">{i+1:02d}</span><div class="t"><span class="mono">{e(k)}</span><h4>{e(t)}</h4><p>{e(p)}</p></div></article>')
-    out.append('<article class="ev" data-rv style="background:linear-gradient(160deg,#2a241d,#0c0b09)"><img src="/assets/img/photos/building-evo.webp" alt="The EVO building before the renovation" loading="lazy" style="opacity:.55"><span class="no">07</span><div class="t"><span class="mono">Building EVO</span><h4>From scratch</h4><p>The founders documented the build, episode by episode.</p></div></article>')
+        out.append(f'<article class="ev"{v} data-rv><img src="/assets/img/campus/{img}.webp" alt="{e(k)} {e(t)}" loading="lazy" decoding="async"><span class="no">{i+1:02d}</span><div class="t"><span class="mono">{e(k)}</span><h4>{e(t)}</h4><p>{e(p)}</p></div></article>')
+    out.append('<article class="ev" data-rv style="background:linear-gradient(160deg,#2a241d,#0c0b09)"><img src="/assets/img/photos/building-evo.webp" alt="The EVO building before the renovation" loading="lazy" decoding="async" style="opacity:.55"><span class="no">07</span><div class="t"><span class="mono">Building EVO</span><h4>From scratch</h4><p>The founders documented the build, episode by episode.</p></div></article>')
     return ''.join(out)
 
 QUOTES = [

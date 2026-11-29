@@ -70,7 +70,7 @@ export async function createCampus(canvas, opts = {}) {
   const mobile = () => (canvas.clientWidth || innerWidth) < 760;
   const W = () => canvas.clientWidth || canvas.parentElement.clientWidth, H = () => canvas.clientHeight || canvas.parentElement.clientHeight;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile() ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile() ? 1.35 : 1.5));
   renderer.setSize(W(), H(), false);
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -90,7 +90,7 @@ export async function createCampus(canvas, opts = {}) {
   if (!mobile()) {
     const rt = new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
-    try { const ao = new GTAOPass(scene, camera, W(), H()); ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); ao.blendIntensity = .9; composer.addPass(ao); } catch (e) { console.warn('AO off', e); }
+    try { var ao = new GTAOPass(scene, camera, W(), H()); ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); ao.blendIntensity = .9; composer.addPass(ao); } catch (e) { console.warn('AO off', e); }
     bloom = new UnrealBloomPass(new THREE.Vector2(W(), H()), .26, .45, .92); composer.addPass(bloom); composer.addPass(new OutputPass()); }
 
   /* lights */
@@ -274,7 +274,7 @@ export async function createCampus(canvas, opts = {}) {
   // lobby / front desk
   floor(ground, -2.5, 2.5, 1, 4.5, gy, M.floorTile); walls(ground, -2.5, 2.5, 1, 4.5, gy, 2.9, { side: 's', at: 0, w: 2.6 });
   add(box(2.6, 1.05, .7), M.woodDark, 0, gy + .52, 2.0, ground); add(box(2.7, .06, .8), M.orange, 0, gy + 1.07, 2.0, ground, false);
-  const logoT = new THREE.TextureLoader().load('/assets/img/evo-logo.png'); logoT.colorSpace = THREE.SRGBColorSpace;
+  const logoT = new THREE.TextureLoader().load('/assets/img/evo-logo.webp'); logoT.colorSpace = THREE.SRGBColorSpace;
   add(new THREE.PlaneGeometry(2.2, 1.87), new THREE.MeshBasicMaterial({ map: logoT, transparent: true }), 0, gy + 1.8, 1.08, ground, false);
   add(box(1.6, .45, .7), M.chairBlack, -1.6, gy + .25, 3.7, ground); add(box(.5, .45, .5), M.chairBlack, 1.7, gy + .25, 3.7, ground);
   // prayer area (left front)
@@ -437,10 +437,16 @@ export async function createCampus(canvas, opts = {}) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && !raf) loop(); });
   const resize = () => { const w = W(), h = H(); if (!w || !h) return; renderer.setSize(w, h, false); composer && composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < 760 ? 50 : 32; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize);
-  const offs = new THREE.Vector3();
+  const offs = new THREE.Vector3(); const perf = { n: 0, sum: 0, prev: 0, level: 0 };
   function loop() {
     raf = 0; if (!visible || document.hidden) return;
     const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+    /* adaptive quality: if frames are slow, drop AO, then resolution, then bloom */
+    { const gap = now - (perf.prev || now); perf.prev = now; if (gap > 0 && gap < 200) { perf.n++; perf.sum += gap; } }
+    if (perf.n === 50) { const avg = perf.sum / 50; perf.n = 0; perf.sum = 0;
+      if (avg > 26 && perf.level === 0) { perf.level = 1; if (composer && typeof ao !== 'undefined' && ao) { ao.enabled = false; } }
+      else if (avg > 26 && perf.level === 1) { perf.level = 2; renderer.setPixelRatio(1); resize(); }
+      else if (avg > 30 && perf.level === 2) { perf.level = 3; composer = null; } }
     state.p += (state.target - state.p) * Math.min(1, dt * 4.2);
     const s = manual ? manual.s : sample(state.p);
     if (manual) { tCam.copy(manual.cam); tLook.copy(manual.look); }

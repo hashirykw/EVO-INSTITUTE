@@ -198,7 +198,7 @@
     addEventListener('blur', hide); addEventListener('focus', show); addEventListener('keyup', onKey); addEventListener('keydown', onKey);
   }
   function receipt(s, f) {
-    window.EVOmodal(`<div style="padding:44px 40px" id="rcpt"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><img src="/assets/img/evo-logo.png" alt="EVO" style="height:70px"><div style="text-align:right"><span class="eyebrow">Fee receipt</span><div class="small">${new Date().toLocaleDateString('en-GB')}</div></div></div>
+    window.EVOmodal(`<div style="padding:44px 40px" id="rcpt"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><img src="/assets/img/evo-logo.webp" alt="EVO" style="height:70px"><div style="text-align:right"><span class="eyebrow">Fee receipt</span><div class="small">${new Date().toLocaleDateString('en-GB')}</div></div></div>
       <table class="tbl"><tbody><tr><td>Student</td><td><b>${esc(s.name)}</b> · ${s.id}</td></tr><tr><td>Month</td><td>${esc(f.month)}</td></tr><tr><td>Method</td><td>${esc(f.slip || '—')}</td></tr><tr><td>Status</td><td><span class="st ok">Paid</span></td></tr></tbody></table>
       <p class="small" style="margin-top:16px">Preview receipt. EVO Institute · Bahadurabad, Karachi · ${esc(C.phone || '')}</p><div class="btn-row" style="margin-top:16px"><button class="btn sm" onclick="window.print()">Print</button></div></div>`);
   }

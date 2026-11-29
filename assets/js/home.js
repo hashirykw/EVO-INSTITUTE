@@ -159,8 +159,8 @@ if (dv) (() => {
     const drawBoard = i => { const b = BOARDS[i];
       vb.className = 'vboard' + (b.dark ? ' dark' : '');
       vb.innerHTML = `<div class="vb-face"><span class="vb-k">${b.kicker}</span><b>${b.t1}</b><i>${b.t2}</i><small>${b.line}</small><img src="/assets/img/${b.dark ? 'evo-logo-white' : 'evo-logo'}.png" alt=""></div><span class="vb-pole"></span>`; };
-    const onScrollV = () => { const p = prog(); const m = map(p); tgt = m.f; $('.dv-head').style.opacity = Math.max(0, 1 - p / .05); $('#dvBar').style.transform = `scaleX(${p})`;
-      if (m.hold !== hold) { hold = m.hold; if (hold >= 0) { drawBoard(hold); vb.classList.remove('in'); void vb.offsetWidth; vb.classList.add('in'); } else vb.classList.remove('in'); showCard(hold); tag.style.opacity = hold >= 0 ? 0 : 1; } };
+    const onScrollV = () => { const p = prog(); const m = map(p); if (hold < 0) tag.style.opacity = p < .07 ? 1 : 0; tgt = m.f; $('.dv-head').style.opacity = Math.max(0, 1 - p / .05); $('#dvBar').style.transform = `scaleX(${p})`;
+      if (m.hold !== hold) { hold = m.hold; if (hold >= 0) { drawBoard(hold); vb.classList.remove('in'); void vb.offsetWidth; vb.classList.add('in'); } else vb.classList.remove('in'); showCard(hold); tag.style.opacity = 0; } };
     addEventListener('scroll', onScrollV, { passive: true });
     const loop = () => { if (vid.duration) { cur += (tgt - cur) * .14; const t = cur * (vid.duration - .05); if (Math.abs(t - vid.currentTime) > .02) { try { vid.fastSeek ? vid.fastSeek(t) : (vid.currentTime = t); } catch (e) {} }
       const now = performance.now(), sp = Math.abs(t - lastT) / Math.max(.016, (now - (loop.t || now)) / 1000); loop.t = now; lastT = t; kmh += (Math.min(120, sp * 70) - kmh) * .1; $('#dvKmh').textContent = Math.round(kmh); }
@@ -171,7 +171,7 @@ if (dv) (() => {
   }
   const mount = () => import('/assets/js/drive3d.js').then(m => m.createDrive($('#dvCv'), BOARDS, {
     onHold: showCard,
-    onFrame: f => { $('#dvKmh').textContent = Math.min(120, f.kmh); tag.style.transform = `translate(${f.sx * 100}vw, ${f.sy * 100}vh)`; tag.style.opacity = f.sy > 0 && f.sy < 1 && f.hold < .3 ? 1 : 0; }
+    onFrame: f => { $('#dvKmh').textContent = Math.min(120, f.kmh); tag.style.transform = `translate(${f.sx * 100}vw, ${f.sy * 100}vh)`; tag.style.opacity = f.sy > 0 && f.sy < 1 && f.hold < .3 && f.p < .07 ? 1 : 0; }
   })).then(d => { drv = d; $('#dvCv').classList.add('on'); setTimeout(() => vid && vid.pause(), 1500); onDv(); }).catch(e => { console.warn('drive unavailable', e); dv.classList.add('no3d'); });
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); if (vid) { vid.preload = 'auto'; vid.play().catch(() => {}); } mount(); } }, { rootMargin: '150% 0px' }); io.observe(dv);
 })();

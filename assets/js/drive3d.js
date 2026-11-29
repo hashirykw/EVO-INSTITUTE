@@ -42,7 +42,7 @@ const R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
 export async function createDrive(canvas, boards, opts = {}) {
   const mobile = matchMedia('(max-width: 820px)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = !mobile; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -52,7 +52,7 @@ export async function createDrive(canvas, boards, opts = {}) {
   const camera = new THREE.PerspectiveCamera(42, 1, .3, 1400);
 
   await Promise.all(['400 80px "Bodoni Moda"', 'italic 400 80px "Bodoni Moda"', '400 30px "Jost"', '500 30px "Jost"'].map(f => document.fonts.load(f).catch(() => {})));
-  const [logoInk, logoW, paperImg, palmImg] = await Promise.all(['/assets/img/evo-logo.png', '/assets/img/evo-logo-white.png', '/assets/img/paper-light.webp', '/assets/img/palm-shadow.png'].map(loadImg));
+  const [logoInk, logoW, paperImg, palmImg] = await Promise.all(['/assets/img/evo-logo.webp', '/assets/img/evo-logo-white.webp', '/assets/img/paper-light.webp', '/assets/img/palm-shadow.webp'].map(loadImg));
 
   /* ---------- sky, sun, clouds, mountain (follow the camera) ---------- */
   const skyTex = canvasTex(8, 1024, (g, w, h) => {
@@ -236,7 +236,7 @@ export async function createDrive(canvas, boards, opts = {}) {
   const st = { target: 0, p: 0, hold: -1, speed: 0, board: 0 };
   const camPos = new THREE.Vector3(LANE + .6, 3.2, 44), camLook = new THREE.Vector3(LANE, 2, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   const holdPos = new THREE.Vector3(), holdLook = new THREE.Vector3();
-  let run = true, raf = 0, holdMix = 0;
+  let run = true, raf = 0, holdMix = 0; const perf = { n: 0, sum: 0, level: 0 };
   const io = new IntersectionObserver(es => { run = es[0].isIntersecting; if (run && !raf) loop(); }, { rootMargin: '120px' }); io.observe(canvas);
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .9 ? 60 : 40; camera.updateProjectionMatrix(); composer && composer.setSize(w, h); }
   addEventListener('resize', resize);
@@ -244,6 +244,8 @@ export async function createDrive(canvas, boards, opts = {}) {
   function loop() {
     if (!run) { raf = 0; return; }
     const dt = Math.min(.05, clock.getDelta());
+    if (dt < .049) { perf.n++; perf.sum += dt; } if (perf.n === 50) { const avg = perf.sum / 50 * 1000; perf.n = 0; perf.sum = 0;
+      if (avg > 26 && perf.level === 0) { perf.level = 1; renderer.setPixelRatio(1); resize(); } else if (avg > 30 && perf.level === 1) { perf.level = 2; composer = null; renderer.shadowMap.enabled = false; } }
     st.p += (st.target - st.p) * (1 - Math.pow(.0012, dt));
     const tl = timeline(st.p, boards.length);
     const zPrev = car.position.z; car.position.z = tl.z;

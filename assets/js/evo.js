@@ -197,7 +197,7 @@
     botBtn = document.createElement('button'); botBtn.className = 'bot-btn'; botBtn.setAttribute('aria-label', 'Ask EVO'); botBtn.setAttribute('aria-expanded', 'false');
     botBtn.innerHTML = I.chat + '<span class="badge"></span>';
     botEl = document.createElement('div'); botEl.className = 'bot'; botEl.setAttribute('role', 'dialog'); botEl.setAttribute('aria-label', 'EVO assistant');
-    botEl.innerHTML = `<div class="bot-h"><div class="av"><img src="/assets/img/evo-mark.png" alt=""></div><div><b>Ask EVO</b><small>Answers from EVO’s own pages</small></div><button class="ib" aria-label="Close">${I.close}</button></div>
+    botEl.innerHTML = `<div class="bot-h"><div class="av"><img src="/assets/img/evo-mark.webp" alt=""></div><div><b>Ask EVO</b><small>Answers from EVO’s own pages</small></div><button class="ib" aria-label="Close">${I.close}</button></div>
       <div class="bot-m" aria-live="polite"></div>
       <div class="bot-q"></div>
       <form class="bot-f"><label class="sr" for="bot-in">Your question</label><input id="bot-in" autocomplete="off" placeholder="Ask about subjects, teachers, timings…"><button aria-label="Send">${I.send}</button></form>`;
@@ -315,7 +315,7 @@
     document.documentElement.classList.add('ready');
     const pre = document.getElementById('pre');
     if (pre) { const go = () => { pre.classList.add('done'); try { sessionStorage.setItem('evo-pre', '1'); } catch (e) {} setTimeout(() => pre.remove(), 1300); };
-      if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', () => setTimeout(go, 900)); setTimeout(go, 3500); }
+      if (document.readyState !== 'loading') setTimeout(go, 650); else addEventListener('DOMContentLoaded', () => setTimeout(go, 650)); setTimeout(go, 1500); }
   });
   window.EVOstore = store; window.EVOesc = esc;
 })();
