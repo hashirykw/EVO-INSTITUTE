@@ -10,6 +10,7 @@ import { EffectComposer } from '/assets/vendor/jsm/postprocessing/EffectComposer
 import { RenderPass } from '/assets/vendor/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '/assets/vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '/assets/vendor/jsm/postprocessing/OutputPass.js';
+import { GTAOPass } from '/assets/vendor/jsm/postprocessing/GTAOPass.js';
 
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -27,11 +28,11 @@ function tex(w, h, draw, rep) {
 const T = {
   brick: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#4a3530'; g.fillRect(0, 0, w, h); const bh = 32, bw = 96;
     for (let r = 0; r < h / bh; r++) for (let c = -1; c < w / bw + 1; c++) { const x = c * bw + (r % 2 ? bw / 2 : 0), y = r * bh; g.fillStyle = `hsl(${rnd(8, 18)} ${rnd(38, 52)}% ${rnd(30, 42)}%)`; g.fillRect(x + 2, y + 2, bw - 4, bh - 4); } }, [3, 1.4]),
-  paving: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#8d8e96'; g.fillRect(0, 0, w, h); const s = 128;
-    for (let x = 0; x < w; x += s) for (let y = 0; y < h; y += s) { g.fillStyle = `hsl(230 6% ${rnd(52, 60)}%)`; g.fillRect(x + 3, y + 3, s - 6, s - 6); }
-    g.fillStyle = '#5d5e66'; for (let x = 0; x < w; x += s) { g.fillRect(x - 5, 0, 10, h); g.fillRect(0, x - 5, w, 10); } }, [6, 6]),
-  lattice: () => tex(512, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6b3f22'); gr.addColorStop(1, '#4a2914'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#2a170b'; g.lineWidth = 3; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  paving: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#8f877c'; g.fillRect(0, 0, w, h); const s = 128;
+    for (let x = 0; x < w; x += s) for (let y = 0; y < h; y += s) { g.fillStyle = `hsl(30 7% ${rnd(38, 43)}%)`; g.fillRect(x + 2, y + 2, s - 4, s - 4); for (let k = 0; k < 160; k++) { g.fillStyle = `rgba(255,240,220,${rnd(0, .05)})`; g.fillRect(x + rnd(0, s), y + rnd(0, s), 2, 2); } }
+    g.fillStyle = '#2f2a25'; for (let x = 0; x < w; x += s) { g.fillRect(x - 2, 0, 4, h); g.fillRect(0, x - 2, w, 4); } }, [8, 8]),
+  lattice: () => tex(512, 256, (g, w, h) => { g.fillStyle = '#2b1a10'; g.fillRect(0, 0, w, h); for (let y = 52; y < h; y += 9) { g.fillStyle = `hsl(24 38% ${rnd(14, 20)}%)`; g.fillRect(0, y, w, 7); }
+    g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, 50); g.strokeStyle = '#2a170b'; g.lineWidth = 3; for (let x = 0; x < w; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
     g.strokeStyle = 'rgba(255,214,170,.55)'; for (let x = 0; x < w; x += 40) { g.beginPath(); g.moveTo(x, 34); g.lineTo(x + 30, 34); g.lineTo(x + 30, 14); g.lineTo(x + 12, 14); g.lineTo(x + 12, 26); g.lineTo(x + 22, 26); g.stroke(); } }),
   tiles: (c1 = '#d8d2c4', c2 = '#cfc8b8', rep = [4, 3]) => tex(256, 256, (g, w, h) => { g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = c2; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2);
     g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); }, rep),
@@ -47,7 +48,7 @@ const T = {
   screen: (title, sub) => tex(1024, 576, (g, w, h) => { g.fillStyle = '#f5f6fa'; g.fillRect(0, 0, w, h); g.fillStyle = '#1340c8'; g.fillRect(0, 0, w, 70);
     g.font = '600 44px "Barlow Condensed"'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(title, 30, 36);
     g.fillStyle = '#16194a'; g.font = '500 34px Poppins'; g.fillText(sub, 40, 130);
-    g.fillStyle = '#c9ccd9'; for (let i = 0; i < 6; i++) g.fillRect(40, 190 + i * 56, rnd(420, 880), 18);
+    g.fillStyle = '#d8d1c5'; for (let i = 0; i < 6; i++) g.fillRect(40, 190 + i * 56, rnd(420, 880), 18);
     g.fillStyle = '#f06408'; g.fillRect(40, 190, 120, 18); })
 };
 
@@ -65,28 +66,32 @@ export const STOPS = [
 ];
 
 export async function createCampus(canvas, opts = {}) {
-  try { await Promise.all(['500', '600', '700'].map(w => document.fonts.load(w + ' 120px "Barlow Condensed"')).concat(document.fonts.load('500 40px Poppins'))); } catch (e) {}
+  try { await Promise.all(['500', '600', '700'].map(w => document.fonts.load(w + ' 120px "Barlow Condensed"')).concat(document.fonts.load('500 40px Poppins'), document.fonts.load('600 40px Poppins'))); } catch (e) {}
   const mobile = () => (canvas.clientWidth || innerWidth) < 760;
   const W = () => canvas.clientWidth || canvas.parentElement.clientWidth, H = () => canvas.clientHeight || canvas.parentElement.clientHeight;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile() ? 1.5 : 1.75));
   renderer.setSize(W(), H(), false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0a0c26, 80, 170);
-  scene.background = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .62, h * .28, 20, w * .5, h * .5, w * .75); r.addColorStop(0, '#26307a'); r.addColorStop(.45, '#10133a'); r.addColorStop(1, '#06071a'); g.fillStyle = r; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(220,226,255,${rnd(.08, .5)})`; const s = rnd(.6, 1.6); g.fillRect(rnd(0, w), rnd(0, h * .7), s, s); } });
-  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .18;
-  const camera = new THREE.PerspectiveCamera(32, W() / H(), .1, 300);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x14110e, 80, 170);
+  scene.background = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .66, h * .3, 10, w * .5, h * .55, w * .8); r.addColorStop(0, '#5a3418'); r.addColorStop(.28, '#2a1d14'); r.addColorStop(.62, '#14110e'); r.addColorStop(1, '#0a0908'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    const hz = g.createLinearGradient(0, h * .55, 0, h); hz.addColorStop(0, 'rgba(238,106,18,0)'); hz.addColorStop(.5, 'rgba(238,106,18,.07)'); hz.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hz; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,236,214,${rnd(.05, .3)})`; const s = rnd(.6, 1.4); g.fillRect(rnd(0, w), rnd(0, h * .5), s, s); } });
+  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .3;
+  const camera = new THREE.PerspectiveCamera(32, W() / H(), .35, 260);
   let composer = null, bloom = null;
-  if (!mobile()) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
-    bloom = new UnrealBloomPass(new THREE.Vector2(W(), H()), .32, .4, .93); composer.addPass(bloom); composer.addPass(new OutputPass()); }
+  if (!mobile()) {
+    const rt = new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
+    try { const ao = new GTAOPass(scene, camera, W(), H()); ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); ao.blendIntensity = .9; composer.addPass(ao); } catch (e) { console.warn('AO off', e); }
+    bloom = new UnrealBloomPass(new THREE.Vector2(W(), H()), .26, .45, .92); composer.addPass(bloom); composer.addPass(new OutputPass()); }
 
   /* lights */
-  const hemi = new THREE.HemisphereLight(0x5d6bc8, 0x1a1214, .5); scene.add(hemi);
-  const moon = new THREE.DirectionalLight(0xb8c4ff, 1.15); moon.position.set(-18, 30, 16); moon.castShadow = true; moon.shadow.mapSize.set(mobile() ? 1024 : 2048, mobile() ? 1024 : 2048);
-  Object.assign(moon.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 90 }); moon.shadow.bias = -.0005; moon.shadow.radius = 4; scene.add(moon);
-  const rim = new THREE.DirectionalLight(0xff8a3d, .55); rim.position.set(20, 8, -20); scene.add(rim);
+  const hemi = new THREE.HemisphereLight(0xffe6cc, 0x2a1f16, .5); scene.add(hemi);
+  const moon = new THREE.DirectionalLight(0xffcf9e, 1.75); moon.position.set(-24, 20, 18); moon.castShadow = true; moon.shadow.mapSize.set(mobile() ? 1024 : 4096, mobile() ? 1024 : 4096);
+  Object.assign(moon.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 90 }); moon.shadow.bias = -.00025; moon.shadow.normalBias = .03; moon.shadow.radius = 5; scene.add(moon);
+  const rim = new THREE.DirectionalLight(0xff8a3d, .7); rim.position.set(20, 8, -20); scene.add(rim);
   const indoor = new THREE.AmbientLight(0xfff1dc, 0); scene.add(indoor);
 
   const root = new THREE.Group(); scene.add(root);
@@ -96,19 +101,19 @@ export async function createCampus(canvas, opts = {}) {
 
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const M = {
-    plinth: std({ color: 0x141a52, roughness: .55, metalness: .35 }), plinthTop: std({ map: T.paving(), roughness: .9 }),
+    plinth: std({ color: 0x1b1814, roughness: .42, metalness: .55 }), plinthTop: std({ map: T.paving(), roughness: .9 }),
     warm: std({ color: 0xffd3a0, emissive: 0xffb26b, emissiveIntensity: 1.6, roughness: .6 }),
     led: std({ color: 0xffffff, emissive: 0xfff4e6, emissiveIntensity: 1.4 }), orange: std({ color: 0xf06408, emissive: 0xf06408, emissiveIntensity: 2.2 }),
     dark: std({ color: 0x1a1a22, roughness: .7, metalness: .2 }), metal: std({ color: 0x8b90a8, roughness: .35, metalness: .85 }),
-    ttBlue: std({ color: 0x1f4fbf, roughness: .45 }), white: std({ color: 0xffffff, roughness: .5 }),
-    leaf: std({ color: 0x2f6b3a, roughness: .8, flatShading: true }), leaf2: std({ color: 0x3e8a45, roughness: .8, flatShading: true }),
-    trunk: std({ color: 0x6b5a45, roughness: .9 }), canopy: std({ color: 0x15151c, roughness: .8, side: THREE.DoubleSide }), grass: std({ color: 0x2c5a32, roughness: 1 }),
+    ttBlue: std({ color: 0x1d3f8a, roughness: .45 }), white: std({ color: 0xffffff, roughness: .5 }),
+    leaf: std({ color: 0x41583a, roughness: .75 }), leaf2: std({ color: 0x55704a, roughness: .75 }),
+    trunk: std({ color: 0x7a6650, roughness: .9 }), canopy: std({ color: 0xece3d3, roughness: .85, side: THREE.DoubleSide }), grass: std({ color: 0x3b5233, roughness: 1 }),
     // interiors
     wall: std({ color: 0xcfc6b4, roughness: .9 }), wallDark: std({ color: 0x1b1d2a, roughness: .7 }), floorTile: std({ map: T.tiles(), roughness: .55 }),
     floorClass: std({ map: T.tiles('#d9d3c6', '#d2ccbe', [5, 4]), roughness: .6 }), carpet: std({ map: T.carpet(), roughness: 1 }),
     woodFloor: std({ map: T.wood([2, 2], '#7a4b2c'), roughness: .55 }), woodDark: std({ map: T.wood([1, 1], '#4a2a17'), roughness: .5 }), woodLight: std({ map: T.wood([1, 1], '#b9874f'), roughness: .55 }),
     chairBlue: std({ color: 0x1d3fb0, roughness: .5 }), chairBlack: std({ color: 0x15161c, roughness: .55 }), desk: std({ color: 0xd8c7a6, roughness: .6 }),
-    glassP: std({ color: 0x9fb4ff, transparent: true, opacity: .22, roughness: .1, metalness: .1, depthWrite: false }),
+    glassP: std({ color: 0xe8eef0, transparent: true, opacity: .18, roughness: .1, metalness: .1, depthWrite: false }),
     screen: std({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .35 }), black: std({ color: 0x0c0d12, roughness: .5 }),
     plaque: std({ color: 0x1340c8, roughness: .4 }), red: std({ color: 0xb0161c, roughness: .45, metalness: .2 })
   };
@@ -121,22 +126,23 @@ export async function createCampus(canvas, opts = {}) {
   add(new THREE.CylinderGeometry(R, R + .6, 1.4, 96), M.plinth, 0, -.7, 0);
   add(new THREE.CylinderGeometry(R - .05, R - .05, .06, 96), M.plinthTop, 0, .03, 0).castShadow = false;
   const ring = add(new THREE.TorusGeometry(R + .05, .045, 8, 180), M.orange, 0, .02, 0, model, false); ring.rotation.x = Math.PI / 2;
-  const ring2 = add(new THREE.TorusGeometry(R + .62, .03, 8, 180), new THREE.MeshBasicMaterial({ color: 0x6f7cff, transparent: true, opacity: .5 }), 0, -1.4, 0, model, false); ring2.rotation.x = Math.PI / 2;
+  const ring2 = add(new THREE.TorusGeometry(R + .62, .03, 8, 180), new THREE.MeshBasicMaterial({ color: 0xee6a12, transparent: true, opacity: .22 }), 0, -1.4, 0, model, false); ring2.rotation.x = Math.PI / 2;
   [[-11.6, 3.2, 5, 6], [11.8, -6.8, 5, 4.6], [-6, -11.4, 10, 2.4]].forEach(([x, z, w, d]) => add(box(w, .22, d), M.grass, x, .14, z, outside));
 
   /* ---------------- exterior shell (fades away when entering) ---------------- */
   const brickT = T.brick(); const plaster = tex(512, 512, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = rnd(90, 170) | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(rnd(0, w), rnd(0, h), rnd(1, 3), rnd(1, 3)); } }, [4, 3]);
   const SM = { brick: std({ map: brickT, bumpMap: brickT, bumpScale: 2.2, roughness: .92 }), cream: std({ color: 0xd9d2c3, roughness: .85, bumpMap: plaster, bumpScale: .9 }), creamDark: std({ color: 0xcfc6b2, roughness: .85 }),
-    navy: std({ color: 0x0d1033, roughness: .45, metalness: .4 }), glass: std({ color: 0x14205e, roughness: .06, metalness: .9, emissive: 0x0a1240, emissiveIntensity: .5 }),
+    navy: std({ color: 0x15130f, roughness: .4, metalness: .5 }), glass: std({ color: 0x1a1b1e, roughness: .05, metalness: .9, emissive: 0x2a1708, emissiveIntensity: .5 }),
     warm: std({ color: 0xffd3a0, emissive: 0xffb26b, emissiveIntensity: 2.2, roughness: .3, metalness: .2 }), frame: std({ color: 0x23232a, roughness: .4, metalness: .7 }), led: std({ color: 0xffffff, emissive: 0xfff4e6, emissiveIntensity: 1.6 }),
-    wood: std({ map: T.lattice(), roughness: .7 }), tank: std({ color: 0x2a62c9, roughness: .5 }) };
+    wood: std({ map: T.lattice(), roughness: .7 }), tank: std({ color: 0xd8d4cc, roughness: .55, metalness: .2 }) };
   const BW = 14, BD = 9, G = 4.2, U = 3.8;
-  add(rbox(BW, G, BD, .05), SM.brick, 0, G / 2, 0, shell);
+  add(rbox(BW, G, BD, .05), SM.creamDark, 0, G / 2, 0, shell);
+  [-6.75, -3.35, 3.35, 6.75].forEach(x => add(box(.62, G - .2, .3), SM.brick, x, (G - .2) / 2, BD / 2 + .12, shell));
   add(rbox(BW + .3, U, BD + .3, .08), SM.cream, 0, G + U / 2, 0, shell);
   add(rbox(BW + .6, .28, BD + .6, .06), SM.creamDark, 0, G + .05, 0, shell);
   add(rbox(BW + .5, .35, BD + .5, .06), SM.creamDark, 0, G + U + .17, 0, shell);
   const sh = new THREE.Shape(); sh.moveTo(-7.4, 0); sh.lineTo(7.4, 0); sh.lineTo(7.4, 1.0); sh.lineTo(1.6, 1.0); sh.lineTo(-3.2, 3.2); sh.lineTo(-7.4, 3.2); sh.lineTo(-7.4, 0);
-  add(new THREE.ExtrudeGeometry(sh, { depth: BD + .5, bevelEnabled: false }), SM.cream, 0, G + U, -BD / 2 - .25, shell);
+  add(new THREE.ExtrudeGeometry(sh, { depth: BD + .44, bevelEnabled: false }), SM.cream, 0, G + U + .004, -BD / 2 - .22, shell);
   const ledPts = [[-7.45, 3.25], [-3.2, 3.25], [1.6, 1.05], [7.45, 1.05]];
   for (let i = 0; i < 3; i++) { const [x1, y1] = ledPts[i], [x2, y2] = ledPts[i + 1]; const s = add(box(Math.hypot(x2 - x1, y2 - y1) + .05, .07, .07), SM.led, (x1 + x2) / 2, G + U + (y1 + y2) / 2, BD / 2 + .3, shell, false); s.rotation.z = Math.atan2(y2 - y1, x2 - x1); }
   add(box(.07, .07, BD + .5), SM.led, -7.45, G + U + 3.25, 0, shell, false); add(box(.07, .07, BD + .5), SM.led, 7.45, G + U + 1.05, 0, shell, false);
@@ -146,19 +152,26 @@ export async function createCampus(canvas, opts = {}) {
   const lf = add(new THREE.PlaneGeometry(6.3, 1.58), std({ map: T.text([{ t: 'EVO | NEXGEN-ED', x: 512, y: 128, font: '600 150px "Barlow Condensed"', c: '#1a1d3a', ls: 10 }]), transparent: true, roughness: .4, metalness: .6, depthWrite: false }), -.75, G + U + 1.38, BD / 2 + .3, shell, false);
   lg.rotation.z = lf.rotation.z = slope;
   [-6.1, -5.3].forEach(x => { add(box(.42, 2.4, .1), SM.glass, x, G + 1.95, BD / 2 + .2, shell); add(box(.42, .42, .1), SM.glass, x, G + 3.55, BD / 2 + .2, shell); });
-  const signTex = tex(2048, 256, (g, w, h) => { g.fillStyle = '#0b0d22'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#1340c8'; g.fillRect(60, 40, 200, 176); g.font = '700 150px "Barlow Condensed"'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EVO', 160, 130);
-    g.save(); g.shadowColor = '#fff'; g.shadowBlur = 34; g.font = '500 150px "Barlow Condensed"'; g.letterSpacing = '38px'; g.textAlign = 'left'; g.fillText('INSTITUTE', 320, 112); g.restore();
-    g.font = '600 46px "Barlow Condensed"'; g.textAlign = 'center';
-    const chip = (t, x, c, tc) => { const m = g.measureText(t).width + 50; g.fillStyle = c; g.beginPath(); g.roundRect(x - m / 2, 196, m, 48, 24); g.fill(); g.fillStyle = tc; g.fillText(t, x, 222); };
-    chip('O LEVELS', 470, '#1a55e6', '#fff'); chip('A LEVELS', 760, '#1a55e6', '#fff'); chip('JUNIOR (GRADE 1–9)', 1140, '#f3c98c', '#5a2a00');
-    g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(1480, 30, 4, 196); g.fillStyle = '#1340c8'; g.fillRect(1560, 18, 300, 222);
-    g.font = '700 74px "Barlow Condensed"'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('NEX', 1600, 66); g.fillText('GEN', 1600, 132); g.fillText('-ED', 1600, 198);
-    g.fillStyle = '#f06408'; g.fillRect(1600, 120, 44, 10); g.fillRect(1600, 186, 30, 10); });
-  const signFace = std({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: .9, roughness: .5 });
-  add(box(12.6, 1.6, .5), [SM.navy, SM.navy, SM.navy, SM.navy, signFace, SM.navy], 0, G - 1.05, BD / 2 + .55, shell);
-  add(box(13.2, .12, 1.2), SM.navy, 0, G - 1.95, BD / 2 + .65, shell);
-  [-4.5, -1.5, 1.5, 4.5].forEach(x => add(new THREE.CylinderGeometry(.16, .16, .05, 16), SM.led, x, G - 2.03, BD / 2 + .65, shell, false));
+  const signTex = tex(2048, 336, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f6f1e8'); bg.addColorStop(1, '#e9e1d4'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.textBaseline = 'alphabetic'; g.font = '600 168px Poppins'; let x = 120; const yb = 196;
+    [['E', '#13203a'], ['V', '#ee6a12'], ['O', '#13203a']].forEach(([t, c]) => { g.fillStyle = c; g.shadowColor = 'rgba(255,170,90,.55)'; g.shadowBlur = 26; g.fillText(t, x, yb); x += g.measureText(t).width + 6; });
+    g.shadowBlur = 0; g.fillStyle = '#13203a'; g.fillRect(x + 34, 70, 4, 138);
+    g.font = '500 66px Poppins'; g.letterSpacing = '14px'; g.fillText('INSTITUTE', x + 84, 168); g.letterSpacing = '0px';
+    g.fillStyle = '#ee6a12'; g.fillRect(110, 222, 1690, 4);
+    const bx = 1650, by = 34, bw = 260, bh = 182; g.fillStyle = '#13203a'; g.beginPath(); g.roundRect(bx, by, bw, bh, 22); g.fill();
+    g.fillStyle = '#fff'; g.font = '700 56px Poppins'; g.textAlign = 'center'; g.fillText('NEX', bx + bw / 2, by + 62); g.fillText('GEN', bx + bw / 2, by + 118); g.fillText('ED', bx + bw / 2 + 20, by + 172); g.fillStyle = '#ee6a12'; g.fillRect(bx + 56, by + 148, 40, 9);
+    g.font = '600 34px Poppins'; g.letterSpacing = '2px';
+    const chip = (t, cx, c) => { const m = g.measureText(t).width + 64; g.fillStyle = c; g.shadowColor = 'rgba(255,160,80,.6)'; g.shadowBlur = 18; g.beginPath(); g.roundRect(cx - m / 2, 252, m, 56, 10); g.fill(); g.shadowBlur = 0; g.fillStyle = '#fff'; g.fillText(t, cx, 292); };
+    chip('O LEVELS', 330, '#13203a'); chip('IGCSE', 640, '#d4560c'); chip('A LEVELS', 940, '#13203a'); chip('JUNIOR (GRADE 1–9)', 1360, '#d4560c');
+  });
+  const haloT = tex(512, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,190,120,.55)'); r.addColorStop(.6, 'rgba(255,150,70,.18)'); r.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+  { const halo = add(new THREE.PlaneGeometry(17, 4.6), new THREE.MeshBasicMaterial({ map: haloT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), 0, G - 1.05, BD / 2 + .33, shell, false); halo.renderOrder = -1; }
+  const signFace = std({ map: signTex, emissive: 0xfff0dc, emissiveMap: signTex, emissiveIntensity: .55, roughness: .55 });
+  const bandM = std({ color: 0xf0e9dd, roughness: .6, emissive: 0xffe2bf, emissiveIntensity: .12 });
+  add(box(13.4, 2.2, .5), [bandM, bandM, bandM, bandM, signFace, bandM], 0, G - 1.0, BD / 2 + .55, shell);
+  add(box(13.8, .12, 1.2), SM.creamDark, 0, G - 2.16, BD / 2 + .65, shell);
+  [-5.4, -3.2, -1, 1.2, 3.4, 5.6].forEach(x => add(new THREE.CylinderGeometry(.13, .13, .05, 16), SM.led, x, G - 2.23, BD / 2 + .65, shell, false));
   const gate = add(box(9.2, 2.15, .25), SM.wood, 0, 1.08, BD / 2 + .15, shell);
   add(box(.9, 2.6, .9), SM.brick, -5.2, 1.3, BD / 2 + .3, shell); add(box(.9, 2.6, .9), SM.brick, 5.2, 1.3, BD / 2 + .3, shell);
   add(box(14.2, .3, .3), SM.creamDark, 0, 2.3, BD / 2 + .35, shell);
@@ -188,8 +201,8 @@ export async function createCampus(canvas, opts = {}) {
     if (i % 4 === 0) { const p = add(rbox(.5, 1.9, .5, .04), SM.brick, x, .95, z, outside); p.rotation.y = -a + Math.PI / 2; add(new THREE.SphereGeometry(.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffd9a8, toneMapped: false }), x, 2.0, z, outside, false); } }
   // soft contact shadow under the building
   const cs = add(new THREE.PlaneGeometry(22, 16), new THREE.MeshBasicMaterial({ map: tex(256, 256, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false }), 0, .075, 0, B, false); cs.rotation.x = -Math.PI / 2;
-  const shellMats = Object.values(SM).concat([lg.material, lf.material, signFace]);
-  shellMats.forEach(m => { m.transparent = true; m.userData.o = m.opacity; });
+  const shellMats = Object.values(SM).concat([lg.material, lf.material, signFace, bandM]);
+  shellMats.forEach(m => { m.userData.t = m.transparent; m.userData.o = m.opacity; if (m.transparent) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; } });
 
   /* ---------------- interiors ---------------- */
   const WT = .14; const wallMeshes = [];
@@ -319,7 +332,7 @@ export async function createCampus(canvas, opts = {}) {
   // palms, shrubs, lamps, wall
   function palm(x, z, h = 6) { const g = new THREE.Group(); g.position.set(x, 0, z); outside.add(g); add(new THREE.CylinderGeometry(.12, .2, h, 8), M.trunk, 0, h / 2, 0, g);
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; const l = add(new THREE.ConeGeometry(.35, 2.6, 4), i % 2 ? M.leaf : M.leaf2, Math.cos(a) * 1.05, h - .1, Math.sin(a) * 1.05, g); l.rotation.set(Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25); } }
-  function shrub(x, z, s = 1) { const m = add(new THREE.IcosahedronGeometry(.75 * s, 0), Math.random() < .5 ? M.leaf : M.leaf2, x, .55 * s, z, outside); m.rotation.set(rnd(0, 3), rnd(0, 3), 0); }
+  function shrub(x, z, s = 1) { const pot = add(new THREE.CylinderGeometry(.62 * s, .5 * s, .55 * s, 28), std({ color: 0x2a2622, roughness: .5, metalness: .3 }), x, .28 * s, z, outside); [[0, .95, 0, .62], [.32, .82, .18, .44], [-.3, .84, -.14, .46], [.05, 1.22, -.08, .4]].forEach(([dx, dy, dz, r]) => add(new THREE.SphereGeometry(r * s, 24, 16), Math.random() < .5 ? M.leaf : M.leaf2, x + dx * s, dy * s, z + dz * s, outside)); }
   palm(-12.6, 1.6, 6.4); palm(-13.4, 4.6, 5.2); palm(13, -7.2, 6.8); palm(-7.8, -11.2, 5.6);
   [[-10.4, 1.8], [-13.6, 6.8], [-11.4, 10], [13.4, -4.6], [10.2, -8.6], [-2.4, -11.4], [-4.5, -10.8], [3.8, -11.6], [6.4, 11.6], [13.8, 5.6]].forEach(([x, z]) => shrub(x, z, rnd(.8, 1.3)));
   [[-2.2, 12.4], [7.6, 12.6], [14, -2.4]].forEach(([x, z]) => { add(new THREE.CylinderGeometry(.06, .08, 3.6, 8), M.dark, x, 1.8, z, outside);
@@ -370,7 +383,7 @@ export async function createCampus(canvas, opts = {}) {
   const upperMats = new Set(); upper.traverse(o => { if (o.material && !Array.isArray(o.material)) upperMats.add(o.material); });
   // upper floor uses shared interior mats; fade by scaling visibility instead (cleaner): lift + hide
   function applyState(s) {
-    shellMats.forEach(m => { m.opacity = (m.userData.o ?? 1) * s.shell; m.depthWrite = s.shell > .98; });
+    shellMats.forEach(m => { m.opacity = (m.userData.o ?? 1) * s.shell; const want = m.userData.t || s.shell < .985; if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; } m.depthWrite = !m.userData.t && s.shell > .98; });
     shell.visible = s.shell > .01;
     upper.visible = s.upper > .02; upper.position.y = (1 - s.upper) * 6;
     upper.traverse(o => { if (o.isMesh) o.scale.y = 1; });
@@ -410,7 +423,7 @@ export async function createCampus(canvas, opts = {}) {
     camera.position.copy(cam).sub(look).multiplyScalar(mobileShift).add(look);
     camera.position.x += mx * .6; camera.position.y -= my * .4;
     camera.lookAt(look);
-    root.position.y = Math.sin(t * .8) * .12 * state.shell;
+    root.position.y = 0;
     ring.material.emissiveIntensity = 1.8 + Math.sin(t * 2) * .5;
     composer ? composer.render() : renderer.render(scene, camera);
     // which stop is active
@@ -419,7 +432,7 @@ export async function createCampus(canvas, opts = {}) {
     if (st !== activeStop) { activeStop = st; opts.onStop && opts.onStop(st); }
     { const w = W(), h = H();
       if (w && w < 760) { const k = Math.max(0, 1 - state.p / .09); const oy = -h * .2 * k * k; if (!camera.view || Math.abs(camera.view.offsetY - oy) > .5) camera.setViewOffset(w, h, 0, oy, w, h); }
-      else if (w && !manual) { const m = Math.min(1, Math.max(0, (state.p - .1) / .04)) * Math.min(1, Math.max(0, (.9 - state.p) / .04)); const ox = w * .13 * m; if (!camera.view || Math.abs(camera.view.offsetX - ox) > .5) camera.setViewOffset(w, h, ox, 0, w, h); }
+      else if (w && !manual) { const m = Math.min(1, Math.max(0, (state.p - .1) / .04)) * Math.min(1, Math.max(0, (.9 - state.p) / .04)); const intro = Math.max(0, 1 - state.p / .08); const ox = w * .13 * m - w * .16 * intro * 1; if (!camera.view || Math.abs(camera.view.offsetX - ox) > .5) camera.setViewOffset(w, h, ox, 0, w, h); }
       else if (camera.view) camera.clearViewOffset(); }
     opts.onFrame && opts.onFrame(state.p);
     raf = requestAnimationFrame(loop);

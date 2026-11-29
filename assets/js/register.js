@@ -40,9 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = window.EVOcreateDemo({ name: n.value.trim(), level: $('#dL').value, subjects });
     snd('ok');
     $('#demoOut').innerHTML = `<span class="eyebrow" style="color:#ffb27a">Your demo account</span><div class="list" style="margin-top:14px">
-      <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">ID</span><div><b>${r.id}</b><small style="color:#aeb3cf">Student ID</small></div><span></span></div>
-      <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">PW</span><div><b>${r.pass}</b><small style="color:#aeb3cf">Password</small></div><span></span></div>
-      <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">P</span><div><b>${r.pid} · ${r.ppass}</b><small style="color:#aeb3cf">Parent ID &amp; password</small></div><span></span></div></div>
+      <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">ID</span><div><b>${r.id}</b><small style="color:#b8afa2">Student ID</small></div><span></span></div>
+      <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">PW</span><div><b>${r.pass}</b><small style="color:#b8afa2">Password</small></div><span></span></div>
+      <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">P</span><div><b>${r.pid} · ${r.ppass}</b><small style="color:#b8afa2">Parent ID &amp; password</small></div><span></span></div></div>
       <a class="btn primary block" href="/portal" style="margin-top:18px">Open my portal</a><a class="btn glass block" href="/parent" style="margin-top:8px">See the parent view</a>`;
     window.EVOup && EVOup($('#demoOut'));
     toast('Account created. You are signed in.');

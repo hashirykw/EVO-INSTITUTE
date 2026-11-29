@@ -5,14 +5,14 @@
   <div class="ex-top wrap">
     <div class="crumbs"><a href="/">EVO</a><span>/</span><span>Campus</span></div>
     <h1 class="d2">Walk <span class="it o">the building.</span></h1>
-    <p class="small" style="color:#c9ccd9;max-width:44ch">Pick a room. Drag to look around. The walls fold away as you step inside.</p>
+    <p class="small" style="color:#d8d1c5;max-width:44ch">Pick a room. Drag to look around. The walls fold away as you step inside.</p>
   </div>
   <nav class="ex-rooms card n" aria-label="Rooms">
     <div class="ex-fl"><button data-go="ext" class="on">Outside</button><button data-go="map">Ground</button><button data-go="umap">First</button></div>
     <ol id="exList"></ol>
   </nav>
   <article class="ex-card card n" id="exCard" hidden></article>
-  <div class="ex-load" id="exLoad"><span class="eyebrow" style="color:#c9ccd9">Building the campus</span><i></i></div>
+  <div class="ex-load" id="exLoad"><span class="eyebrow" style="color:#d8d1c5">Building the campus</span><i></i></div>
 </section>
 
 <section class="sec paper" data-tone="paper">
@@ -23,11 +23,13 @@
   </div>
 </section>
 
-<section class="sec night" data-tone="night">
+<section class="sec night" data-tone="night" id="life">
   <div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Life at EVO</span><h2 class="d2 split-l">More than <span class="it o">classes.</span></h2></div><div class="idx">Drag<br>to explore</div></div>
+    <div class="sec-head"><div><span class="eyebrow">Life at EVO</span><h2 class="d2 split-l">More than <span class="it o">classes.</span></h2></div><div class="idx">Filmed and shared by<br>@evo.institute</div></div>
+    <div class="fan-bar" data-rv><div class="fan-tabs" id="fanTabs" role="tablist" aria-label="Gallery sets"></div><span class="fan-count"><b id="fanN">0</b> frames</span></div>
+    <div class="fan" id="fan"></div>
+    <p class="fan-hint">Hover a frame to bring it forward · click to open it full size</p>
   </div>
-  <div class="rail" data-drag>{{LIFE}}</div>
 </section>
 
 <section class="sec night" data-tone="night" id="visit" style="padding-top:20px">

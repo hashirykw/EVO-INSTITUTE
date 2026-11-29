@@ -90,15 +90,18 @@
     const ph = f.photo ? `<img src="${f.photo}" alt="${esc(f.short)}">` : `<div class="ini">${esc(f.initials || f.name[0])}</div>`;
     const dl = (f.facts || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     const links = (f.links || []).map(([k, u]) => `<a class="tl" href="${u}" target="_blank" rel="noopener">${esc(k)} ${I.arrow}</a>`).join(' ');
-    modal(`<div class="mprof"><div class="ph">${ph}</div><div class="bd">
-      <span class="eyebrow">${f.founder ? 'Co-founder · ' : ''}EVO faculty</span>
-      <h3>${esc(f.name)}</h3><div class="role">${esc(f.subject)} · ${esc(f.levels.join(', '))}</div>
-      <p class="lead" style="font-size:16px">${esc(f.bio)}</p>
-      <dl>${dl}</dl>
-      <div class="btn-row"><a class="btn primary" href="/register?teacher=${f.id}">Register with ${esc(f.short.replace('Sir ', 'Sir '))}</a>
+    const others = (C.faculty || []).filter(x => x.id !== f.id).map(x => `<button class="mp-o" data-fac-hop="${x.id}" title="${esc(x.short)}">${x.photo ? `<img src="${x.photo}" alt="">` : `<span>${esc(x.initials || x.name[0])}</span>`}</button>`).join('');
+    const codes = (f.codes || []).map(c => `<span>${esc(c)}</span>`).join('');
+    modal(`<div class="mprof v3"><div class="ph">${ph}<div class="ph-cap"><span class="eyebrow">${f.founder ? 'Co-founder · ' : ''}EVO faculty</span><h3>${esc(f.name)}</h3><div class="role">${esc(f.role)}</div></div></div><div class="bd">
+      <div class="mp-top"><span class="mp-lv">${esc(f.levels.join(' · '))}</span>${codes ? `<span class="mp-codes">${codes}</span>` : ''}</div>
+      <p class="mp-bio">${esc(f.bio)}</p>
+      <div class="mp-facts">${(f.facts || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</div>
+      <div class="btn-row"><a class="btn primary" href="/register?teacher=${f.id}">Register with ${esc(f.short)}</a>
       <a class="btn ghost" href="${wa('Assalam-o-Alaikum, I would like to ask about ' + f.short + '’s ' + f.subject + ' classes at EVO.')}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
-      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:20px">${links}</div>
+      ${links ? `<div class="mp-links">${links}</div>` : ''}
+      <div class="mp-more"><span>More faculty</span><div>${others}</div></div>
       <p class="src">Details from ${esc(f.short)}’s and EVO’s own published pages.</p></div></div>`, 'prof');
+    document.querySelectorAll('.mp-o').forEach(o => o.addEventListener('click', () => { closeModal && closeModal(); setTimeout(() => facultyModal(o.dataset.facHop), 260); }));
   }
   window.EVOfaculty = facultyModal;
 
@@ -267,7 +270,7 @@
           const far = full ? ad : Math.abs(a);
           if (cyl) { el.style.opacity = String(.22 + .78 * Math.pow(1 - far / 180, 1.6)); el.style.filter = `blur(${Math.min(3, far / 50)}px) brightness(${1 - far / 260})`; el.style.pointerEvents = far > 30 ? 'none' : ''; }
           else { el.style.opacity = far > 80 ? 0 : String(1 - far / 110); el.style.filter = `blur(${Math.min(4, far / 18)}px)`; el.style.pointerEvents = far > 60 ? 'none' : ''; } if (far < bd) { bd = far; best = el; } });
-        items.forEach(el => el.classList.toggle('front', el === best)); };
+        items.forEach(el => el.classList.toggle('front', el === best)); if (best !== w.__front) { w.__front = best; w.dispatchEvent(new CustomEvent('front', { detail: { i: items.indexOf(best), n, el: best } })); } };
       const tick = () => { if (!drag) { if (vis && performance.now() - idle > 3500) target += full ? .04 : 0; if (!full) target = Math.max(minR, Math.min(maxR, target)); }
         rot += (target - rot) * .09; layout(); requestAnimationFrame(tick); };
       new IntersectionObserver(es => vis = es[0].isIntersecting).observe(w);
@@ -346,4 +349,127 @@
       raf = requestAnimationFrame(loop);
     }
   });
+})();
+
+/* ---------- themed scroll rail (replaces the native page scrollbar) ---------- */
+(() => {
+  if (matchMedia('(hover:none)').matches) return;
+  const r = document.createElement('div'); r.className = 'srail'; r.innerHTML = '<i></i><b></b>'; r.setAttribute('aria-hidden', 'true'); document.body.appendChild(r);
+  const th = r.firstChild, lab = r.lastChild; let hideT = 0, drag = false, y0 = 0, s0 = 0;
+  const max = () => document.documentElement.scrollHeight - innerHeight;
+  const upd = () => { const H = r.clientHeight, m = max(); if (m <= 0) { r.style.display = 'none'; return; } r.style.display = '';
+    const h = Math.max(46, H * innerHeight / document.documentElement.scrollHeight), p = scrollY / m;
+    th.style.height = h + 'px'; th.style.top = (p * (H - h)) + 'px'; lab.style.top = (p * (H - h) + h / 2) + 'px'; lab.textContent = String(Math.round(p * 100)).padStart(2, '0') + '%';
+    r.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(() => !drag && r.classList.remove('on'), 1200); };
+  const to = y => { const m = max(); y = Math.max(0, Math.min(m, y)); window.__lenis ? window.__lenis.scrollTo(y, { immediate: drag }) : scrollTo(0, y); };
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setTimeout(upd, 400);
+  r.addEventListener('pointerdown', e => { const b = r.getBoundingClientRect(); if (e.target !== th) { to((e.clientY - b.top) / b.height * max()); return; }
+    drag = true; r.classList.add('drag'); y0 = e.clientY; s0 = scrollY; r.setPointerCapture(e.pointerId); e.preventDefault(); });
+  r.addEventListener('pointermove', e => { if (!drag) return; const H = r.clientHeight, h = th.offsetHeight; to(s0 + (e.clientY - y0) / (H - h) * max()); });
+  r.addEventListener('pointerup', () => { drag = false; r.classList.remove('drag'); upd(); });
+})();
+
+/* ================= v3 components ================= */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const C = window.EVO || {}, esc = window.EVOesc || (x => x), snd = t => window.EVOSnd && EVOSnd[t] && EVOSnd[t]();
+  const lockOn = () => { document.documentElement.style.overflow = 'hidden'; window.__lenis && window.__lenis.stop(); };
+  const lockOff = () => { document.documentElement.style.overflow = ''; window.__lenis && window.__lenis.start(); };
+
+  /* any [data-video] button outside tiles opens the video modal */
+  document.addEventListener('click', e => { const b = e.target.closest('button[data-video],a[data-video]'); if (!b || b.closest('.tile,.ev')) return; e.preventDefault(); window.EVOvideo && EVOvideo(b.dataset.video, b.dataset.title || '', b.dataset.sub || ''); });
+
+  /* ---------- wheel caption (name + counter + progress) ---------- */
+  $$('[data-wheel-info]').forEach(info => {
+    const w = $(info.dataset.wheelInfo); if (!w) return;
+    const fac = C.faculty || [];
+    const upd = ({ i, n, el }) => { const id = el && (el.dataset.faculty || (el.querySelector('[data-faculty]') || {}).dataset?.faculty); const f = fac.find(x => x.id === id) || fac[i] || {};
+      info.querySelector('.wi-n').textContent = String(i + 1).padStart(2, '0'); info.querySelector('.wi-of').textContent = '/ ' + String(n).padStart(2, '0');
+      info.querySelector('b').textContent = f.short || ''; info.querySelector('small').textContent = [f.role, (f.levels || []).join(' · ')].filter(Boolean).join(' — ');
+      info.querySelector('.wi-bar i').style.transform = `scaleX(${(i + 1) / n})`; info.classList.remove('flip'); void info.offsetWidth; info.classList.add('flip'); };
+    w.addEventListener('front', e => upd(e.detail));
+    if (w.__front) { const items = [...w.querySelectorAll('.wt > *')]; upd({ i: items.indexOf(w.__front), n: items.length, el: w.__front }); }
+  });
+
+  /* ---------- level sheets (full-screen) ---------- */
+  const LV = {
+    olevel: { t: 'O Level', s: 'Cambridge O Level', k: 'o', img: '/assets/img/campus/classroom.webp' },
+    igcse: { t: 'IGCSE', s: 'Cambridge IGCSE', k: 'ig', img: '/assets/img/photos/maths-class.webp' },
+    alevel: { t: 'A Level', s: 'Cambridge AS & A Level', k: 'a', img: '/assets/img/photos/lecture-hall.webp' },
+    junior: { t: 'Junior', s: 'Grade 1 to 9', k: null, img: '/assets/img/photos/facade-dusk.webp' }
+  };
+  let sheet = null;
+  function openLevel(id) {
+    const L = LV[id]; if (!L) return; const fac = C.faculty || [];
+    const rows = L.k ? (C.subjects || []).filter(x => x[L.k]).map(x => { const t = fac.find(f => f.id === x.t);
+      return `<li><span class="ls-s">${esc(x.s.replace(' (A Level, new syllabus)', ''))}</span><span class="ls-c">${esc(x[L.k] === '✓' ? 'new syllabus' : x[L.k])}</span><span class="ls-t">${t ? `<button data-faculty="${t.id}">${t.photo ? `<img src="${t.photo}" alt="">` : ''}${esc(t.short)}</button>` : '<em>Front desk confirms</em>'}</span></li>`; }).join('')
+      : '<li><span class="ls-s">Junior classes</span><span class="ls-c">Grade 1–9</span><span class="ls-t"><em>Listed on EVO’s signage</em></span></li><li><span class="ls-s">Batches &amp; timings</span><span class="ls-c">—</span><span class="ls-t"><em>Shared by the front desk</em></span></li>';
+    sheet = document.createElement('div'); sheet.className = 'lsheet';
+    sheet.innerHTML = `<div class="ls-bg"><img src="${L.img}" alt=""></div><div class="ls-in">
+      <button class="ls-x" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      <div class="ls-head"><span class="eyebrow">Programme · ${esc(L.s)}</span><h2 class="d1">${esc(L.t)}<span class="it o">.</span></h2><p class="lead">${L.k ? 'Every subject EVO teaches at this level, with its Cambridge syllabus code and the teacher who takes it. Tap a teacher for the profile.' : 'Junior classes for Grade 1 to 9 run at EVO. The front desk shares batches and timings.'}</p>
+      <div class="btn-row"><a class="btn primary" href="/register">Register for ${esc(L.t)}</a><a class="btn glass" data-wa="Assalam-o-Alaikum, I want to ask about ${esc(L.t)} at EVO." href="#">Ask on WhatsApp</a></div></div>
+      <ul class="ls-list"><li class="ls-h"><span>Subject</span><span>Code</span><span>Taught by</span></li>${rows}</ul></div>`;
+    document.body.appendChild(sheet); lockOn(); snd('open');
+    sheet.querySelectorAll('[data-wa]').forEach(a => { a.href = window.EVOwa(a.dataset.wa); a.target = '_blank'; });
+    requestAnimationFrame(() => sheet.classList.add('on'));
+    const close = () => { sheet.classList.remove('on'); snd('close'); lockOff(); const s0 = sheet; setTimeout(() => s0.remove(), 700); sheet = null; removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', key);
+    sheet.addEventListener('click', e => { if (e.target.closest('.ls-x')) close(); const f = e.target.closest('[data-faculty]'); if (f) { close(); setTimeout(() => window.EVOfaculty && EVOfaculty(f.dataset.faculty), 350); } });
+  }
+  window.EVOlevel = openLevel;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (b) { e.preventDefault(); openLevel(b.dataset.level); } });
+
+  /* ---------- fanned gallery (Life at EVO) ---------- */
+  const fan = $('#fan');
+  if (fan) {
+    const SETS = [
+      { label: 'Events', items: [['/assets/img/campus/trophy.webp', 'Titan Sports Fest 4.0 · champions', '/assets/video/trophy.mp4'], ['/assets/img/campus/foosball.webp', 'EVO Indoor Sports Tournament'], ['/assets/img/campus/futsal.webp', 'EVO’s futsal team', '/assets/video/futsal.mp4'], ['/assets/img/campus/bbq.webp', 'Management BBQ night', '/assets/video/bbq.mp4'], ['/assets/img/photos/test-day.webp', 'Test day']] },
+      { label: 'Classes', items: [['/assets/img/photos/lecture-hall.webp', 'A full lecture room'], ['/assets/img/photos/maths-class.webp', 'Mathematics'], ['/assets/img/photos/physics-class.webp', 'Physics'], ['/assets/img/photos/accounting-class.webp', 'Accounting'], ['/assets/img/campus/classroom.webp', 'Projector classrooms', '/assets/video/classroom.mp4'], ['/assets/img/photos/boardroom-osama.webp', 'The boardroom']] },
+      { label: 'Campus', items: [['/assets/img/photos/facade-dusk.webp', 'EVO | NexGen-Ed at dusk'], ['/assets/img/campus/games-real.webp', 'The game zone'], ['/assets/img/campus/courtyard.webp', 'The courtyard', '/assets/video/courtyard.mp4'], ['/assets/img/campus/prayer.webp', 'Prayer area', '/assets/video/prayer.mp4'], ['/assets/img/campus/study-room.webp', 'Silent study room', '/assets/video/study-room.mp4'], ['/assets/img/campus/food.webp', 'Chatakh food spot', '/assets/video/food.mp4']] },
+      { label: 'Trips', items: [['/assets/img/campus/drop-tower.webp', 'Field trip · the drop tower', '/assets/video/drop-tower.mp4'], ['/assets/img/campus/coaster.webp', 'Field trip · rides', '/assets/video/coaster.mp4'], ['/assets/img/photos/garden-talk.webp', 'Between classes']] }
+    ];
+    const ROT = [-6, 4, -2.5, 5, -4, 3, -5], LIFT = [14, -8, 10, -12, 6, -6, 12];
+    const tabs = $('#fanTabs'); let cur = 0, list = [], dealt = false;
+    const touch = () => matchMedia('(hover: none), (max-width: 760px)').matches;
+    SETS.forEach((st, i) => { const b = document.createElement('button'); b.className = 'pick' + (i ? '' : ' on'); b.innerHTML = `${st.label}<span>${st.items.length}</span>`; b.addEventListener('click', () => show(i, true)); tabs.appendChild(b); });
+    function render(i) { list = SETS[i].items; const n = list.length; fan.innerHTML = '';
+      list.forEach(([src, cap, vid], k) => { const x = n === 1 ? 50 : 12 + k * (76 / (n - 1)); const c = document.createElement('button'); c.className = 'fcard'; c.type = 'button';
+        c.style.cssText = `--x:${x}%;--r:${ROT[k % 7]}deg;--y:${LIFT[k % 7]}px;--z:${10 + k}`; c.setAttribute('aria-label', 'Open photo: ' + cap);
+        c.innerHTML = `<span class="fc-in"><img src="${src}" alt="${esc(cap)} at EVO Institute" loading="lazy"><span class="fc-cap"><i>${String(k + 1).padStart(2, '0')}</i>${esc(cap)}${vid ? ' <b>▶ clip</b>' : ''}</span></span>`;
+        c.addEventListener('click', () => lbOpen(k)); fan.appendChild(c); });
+      $('#fanN').textContent = n; }
+    function deal() { if (!window.gsap) return; const ins = $$('.fc-in', fan), w = fan.clientWidth, deck = !touch();
+      gsap.fromTo(ins, { y: 170, x: (k, el) => deck ? (50 - parseFloat(el.parentNode.style.getPropertyValue('--x'))) / 100 * w : 0, rotation: k => -ROT[k % 7] * 2, opacity: 0 }, { y: 0, x: 0, rotation: 0, opacity: 1, duration: 1.15, ease: 'expo.out', stagger: .07, overwrite: true }); }
+    function show(i, anim) { if (i === cur && dealt) return; $$('.pick', tabs).forEach((b, k) => b.classList.toggle('on', k === i)); snd('tick');
+      const go = () => { cur = i; render(i); if (anim) deal(); }; const ins = $$('.fc-in', fan);
+      if (anim && window.gsap && ins.length) gsap.to(ins, { y: 90, opacity: 0, duration: .3, ease: 'power2.in', stagger: .02, onComplete: go }); else go(); }
+    render(0);
+    fan.addEventListener('pointerover', e => { if (!touch()) fan.classList.toggle('hov', !!e.target.closest('.fcard')); });
+    fan.addEventListener('pointerleave', () => fan.classList.remove('hov'));
+    const once = new IntersectionObserver(es => { if (es[0].isIntersecting && !dealt) { dealt = true; deal(); once.disconnect(); } }, { threshold: .25 }); once.observe(fan);
+    if (window.gsap) gsap.set($$('.fc-in', fan), { opacity: 0, y: 170 });
+    /* lightbox */
+    const lb = document.createElement('div'); lb.className = 'lbx'; lb.hidden = true;
+    lb.innerHTML = `<button class="lb-b lb-x" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l10 10M15 5L5 15"/></svg></button><button class="lb-b lb-p" aria-label="Previous"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4l-6 6 6 6"/></svg></button><figure><img alt=""><figcaption><span class="c"></span><span class="n"></span><button class="btn sm primary lb-v" hidden>Play the clip</button></figcaption></figure><button class="lb-b lb-n" aria-label="Next"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4l6 6-6 6"/></svg></button>`;
+    document.body.appendChild(lb); let gi = 0;
+    const lbShow = i => { gi = (i + list.length) % list.length; const [src, cap, vid] = list[gi]; const im = lb.querySelector('img'); im.classList.remove('in'); im.src = src; im.alt = cap; im.onload = () => im.classList.add('in');
+      lb.querySelector('.c').textContent = cap; lb.querySelector('.n').textContent = (gi + 1) + ' / ' + list.length; const v = lb.querySelector('.lb-v'); v.hidden = !vid; v.dataset.v = vid || ''; };
+    const lbOpen = i => { lb.hidden = false; lockOn(); snd('open'); lbShow(i); };
+    const lbClose = () => { lb.hidden = true; lockOff(); snd('close'); };
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) lbClose(); if (e.target.closest('.lb-p')) lbShow(gi - 1); if (e.target.closest('.lb-n')) lbShow(gi + 1);
+      const v = e.target.closest('.lb-v'); if (v) { const [, cap] = list[gi]; lbClose(); window.EVOvideo && EVOvideo(v.dataset.v, cap, 'EVO Institute'); } });
+    addEventListener('keydown', e => { if (lb.hidden) return; if (e.key === 'Escape') lbClose(); if (e.key === 'ArrowRight') lbShow(gi + 1); if (e.key === 'ArrowLeft') lbShow(gi - 1); });
+  }
+
+  /* ---------- sticky scroll scenes: Morning Program zoom-in, More-than-classes zoom-out ---------- */
+  const scenes = $$('.mp2,.zoomout');
+  if (scenes.length) {
+    const tick = () => { scenes.forEach(sc => { const r = sc.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return;
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); sc.style.setProperty('--p', p.toFixed(4));
+      if (sc.classList.contains('mp2')) { const step = p < .14 ? 1 : p < .28 ? 2 : p < .42 ? 3 : p < .56 ? 4 : 5; if (sc.dataset.step != step) { sc.dataset.step = step; } }
+      else sc.classList.toggle('done', p > .55); }); };
+    addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+  }
 })();

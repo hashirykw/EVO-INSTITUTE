@@ -19,7 +19,9 @@ const SYL = {
   '2059-P1': 'Cambridge O Level Pakistan Studies (2059), Paper 1: History and Culture of Pakistan', '2059-P2': 'Cambridge O Level Pakistan Studies (2059), Paper 2: The Environment of Pakistan',
   '0448': 'Cambridge IGCSE Pakistan Studies (0448)', '1123': 'Cambridge O Level English Language (1123)', '0500': 'Cambridge IGCSE First Language English (0500)',
   '7707': 'Cambridge O Level Accounting (7707)', '9706': 'Cambridge International AS & A Level Accounting (9706)',
-  '5054': 'Cambridge O Level Physics (5054)', '5070': 'Cambridge O Level Chemistry (5070)', '9702': 'Cambridge International AS & A Level Physics (9702)', '9701': 'Cambridge International AS & A Level Chemistry (9701)'
+  '5054': 'Cambridge O Level Physics (5054)', '5070': 'Cambridge O Level Chemistry (5070)', '9702': 'Cambridge International AS & A Level Physics (9702)', '9701': 'Cambridge International AS & A Level Chemistry (9701)',
+  '0625': 'Cambridge IGCSE Physics (0625)', '0620': 'Cambridge IGCSE Chemistry (0620)', '5090': 'Cambridge O Level Biology (5090)', '0610': 'Cambridge IGCSE Biology (0610)', '9700': 'Cambridge International AS & A Level Biology (9700)',
+  '2210': 'Cambridge O Level Computer Science (2210)', '0478': 'Cambridge IGCSE Computer Science (0478)', '9618': 'Cambridge International AS & A Level Computer Science (9618)'
 };
 
 /* best-effort per-instance limit: 25 checks per code+IP per hour */
@@ -65,7 +67,7 @@ const TOOL = {
 
 function system(syl, max, mode) {
   const subj = SYL[syl] || 'a Cambridge O / A Level subject';
-  const maths = /Mathematics|Physics|Chemistry|Accounting/.test(subj);
+  const maths = /Mathematics|Physics|Chemistry|Accounting|Computer Science/.test(subj);
   return [
     `You are an experienced Cambridge examiner marking ${subj} for EVO Institute, an O and A Level institute in Bahadurabad, Karachi.`,
     `The question is worth ${max} mark${max > 1 ? 's' : ''}. Mark it exactly the way the Cambridge mark scheme for this syllabus would:`,

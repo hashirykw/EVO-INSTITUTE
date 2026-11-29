@@ -37,7 +37,7 @@ function drawMap() {
     <rect class="rm" data-id="games" x="${ox(9)}" y="${oy(-2.1)}" width="${4.4 * 5.4}" height="${7.4 * 5.4}"/><text x="${ox(11.2)}" y="${oy(6.6)}" text-anchor="middle">Games</text>
     <rect class="rm" data-id="food" x="${ox(-13.4)}" y="${oy(-6.3)}" width="${4 * 5.4}" height="${2.2 * 5.4}"/><text x="${ox(-11.4)}" y="${oy(-8)}" text-anchor="middle">Chatakh</text>
     <rect class="rm" data-id="gate" x="${ox(-4.6)}" y="${oy(1.4)}" width="${9.2 * 5.4}" height="${1.2 * 5.4}"/><text x="${ox(0)}" y="${oy(4)}" text-anchor="middle">Gate</text>
-    <circle cx="${ox(-8.9)}" cy="${oy(6.6)}" r="9" fill="none" stroke="rgba(214,220,255,.3)"/><circle cx="${ox(-4.4)}" cy="${oy(9.2)}" r="9" fill="none" stroke="rgba(214,220,255,.3)"/>
+    <circle cx="${ox(-8.9)}" cy="${oy(6.6)}" r="9" fill="none" stroke="rgba(240,230,215,.3)"/><circle cx="${ox(-4.4)}" cy="${oy(9.2)}" r="9" fill="none" stroke="rgba(240,230,215,.3)"/>
     ${[['games', 11.2, 1.6], ['food', -11.4, -5.2], ['gate', 0, 2]].map(([id, X, Z]) => `<g class="pin" data-go="${id}" tabindex="0" role="button" aria-label="Go to ${id}"><circle cx="${ox(X)}" cy="${oy(Z) - 10}" r="5"/></g>`).join('')}</g>`;
   svg.innerHTML = h;
 }
@@ -142,6 +142,7 @@ if (dv) {
   const mount = () => import('/assets/js/drive3d.js').then(m => m.createDrive($('#dvCv'), BOARDS, {
     onHold: showCard,
     onFrame: f => { $('#dvKmh').textContent = Math.min(120, f.kmh); tag.style.transform = `translate(${f.sx * 100}vw, ${f.sy * 100}vh)`; tag.style.opacity = f.sy > 0 && f.sy < 1 && f.hold < .3 ? 1 : 0; }
-  })).then(d => { drv = d; $('#dvCv').classList.add('on'); onDv(); }).catch(e => { console.warn('drive unavailable', e); dv.querySelector('.dv-fallback').hidden = false; });
-  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); mount(); } }, { rootMargin: '150% 0px' }); io.observe(dv);
+  })).then(d => { drv = d; $('#dvCv').classList.add('on'); setTimeout(() => vid && vid.pause(), 1500); onDv(); }).catch(e => { console.warn('drive unavailable', e); dv.classList.add('no3d'); });
+  const vid = dv.querySelector('.dv-video');
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); if (vid) { vid.preload = 'auto'; vid.play().catch(() => {}); } mount(); } }, { rootMargin: '150% 0px' }); io.observe(dv);
 }

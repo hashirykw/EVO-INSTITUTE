@@ -23,7 +23,7 @@ PLAY = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"
 def person(f, cls='person card', tag=None):
     ph = f'<img src="{f["photo"]}" alt="{e(f["short"])}" loading="lazy">' if f.get('photo') else f'<div class="ini">{e(f.get("initials", f["name"][0]))}</div>'
     codes = ''.join(f'<span class="chip">{e(c)}</span>' for c in f.get('codes', []))
-    t = tag or (f'<span class="chip" style="background:rgba(7,9,32,.55);color:#fff;border-color:rgba(255,255,255,.25)"><span class="dot"></span>Co-founder</span>' if f.get('founder') else '')
+    t = tag or (f'<span class="chip" style="background:rgba(12,11,9,.55);color:#fff;border-color:rgba(255,255,255,.25)"><span class="dot"></span>Co-founder</span>' if f.get('founder') else '')
     return f'''<article class="{cls}{' mono-card' if not f.get('photo') else ''}" data-faculty="{f['id']}" data-sub="{e(f['subject'])}" data-founder="{'1' if f.get('founder') else '0'}" data-rv aria-label="{e(f['short'])}, {e(f['subject'])}">
   <div class="ph">{ph}<span class="tag">{t}</span><div class="nm"><h3>{e(f['name'])}</h3><p>{e(f['subject'])} · {e(', '.join(f['levels']))}</p></div></div>
   <div class="meta"><span class="mono">{e(f['role'])}</span><span class="open" aria-hidden="true">{ARROW}</span></div>
@@ -59,7 +59,35 @@ def progs():
         ('A', 'Level', 'AS &amp; A2', li('a'), '/programmes#alevel'),
         ('JR', '1–9', 'Junior · Grade 1 to 9', '<li><span>Junior classes</span><span>Grade 1–9</span></li><li><span>Listed on EVO’s signage</span><span>Ask</span></li><li><span>Batches & timings</span><span>Front desk</span></li>', '/programmes#junior'),
     ]
-    return ''.join(f'''<a class="prog card" data-tilt href="{u}" data-rv><div class="lvl">{a}<span class="hollow">{b}</span></div><div class="sub">{s}</div><ul>{l}</ul><span class="tl go">Subjects &amp; teachers {ARROW}</span></a>''' for a, b, s, l, u in cards)
+    ids = ['olevel', 'igcse', 'alevel', 'junior']
+    return ''.join(f'''<button type="button" class="prog card" data-tilt data-level="{ids[i]}" data-rv><span class="pg-no">0{i+1}</span><div class="lvl">{a}<span class="hollow">{b}</span></div><div class="sub">{s}</div><ul>{l}</ul><span class="tl go">Subjects &amp; teachers {ARROW}</span></button>''' for i, (a, b, s, l, u) in enumerate(cards))
+
+LEDGER_ROWS = [
+    ('One structured day', 'The O Level day runs in the morning at EVO, instead of school first and academy after.'),
+    ('All O Level subjects', 'Every subject in one place, taught by EVO’s own faculty.'),
+    ('Regular assessments', 'Tests through the year, so progress is checked rather than guessed.'),
+    ('Past papers', 'Cambridge past papers worked as part of the programme.'),
+    ('Academic desk', 'A desk students can turn to for academic help during the day.'),
+    ('Sports &amp; activities', 'Time for sport and activities, and time to enjoy being a student.'),
+]
+def arches():
+    out = []
+    for i, f in enumerate(cfg['faculty']):
+        img = f'<img src="{f["photo"]}" alt="{e(f["short"])}" loading="lazy">' if f.get('photo') else f'<span class="ini">{e(f.get("initials", f["name"][0]))}</span>'
+        out.append(f'<button class="arch {"o" if i % 2 == 0 else "k"}" data-faculty="{f["id"]}" data-rv style="--i:{i}">{img}<span class="ar-n"><b>{e(f["short"])}</b><small>{e(f["role"])}</small></span></button>')
+    return ''.join(out)
+
+def ledger():
+    rows = ''.join(f'<li data-rv><span class="lg-n">{["I","II","III","IV","V","VI"][i]}</span><h4>{t}</h4><p>{d}</p><span class="lg-line"></span></li>' for i, (t, d) in enumerate(LEDGER_ROWS))
+    return f'''<div class="ledger"><figure class="lg-photo" data-rv><img src="/assets/img/photos/boardroom-osama.webp" alt="Sir Osama Musani in EVO's boardroom during the Morning Program launch film" loading="lazy"><figcaption>From the launch film · EVO boardroom</figcaption></figure><ol class="lg-list" data-rv-group>{rows}</ol></div>
+    <div class="btn-row" style="margin-top:30px"><a class="btn primary" href="/register?program=morning">Register interest</a><a class="btn ghost" data-wa="Assalam-o-Alaikum, I want to know more about EVO's O Level Morning Program (timings, subjects and fee)." href="#">Ask on WhatsApp</a></div>'''
+
+def modes():
+    return f'''<div class="modes2" data-rv-group>
+      <article class="m2 m2-campus" data-rv><img src="/assets/img/photos/facade-dusk.webp" alt="The EVO Institute building in Bahadurabad at dusk" loading="lazy"><div class="m2-glass"><span class="eyebrow">Physical · Bahadurabad</span><h3>EVO <span class="it">Campus</span></h3><p>Projector classrooms, a silent study room, a prayer area, and a courtyard with table tennis, foosball and Chatakh between lessons.</p><ul class="m2-tags"><li>Classrooms</li><li>Silent study</li><li>Prayer area</li><li>Game zone</li></ul><div class="btn-row"><a class="btn sm primary" href="/campus">Walk the campus</a><a class="btn sm glass" data-wa="Assalam-o-Alaikum, I want to visit the EVO campus." href="#">Book a visit</a></div></div></article>
+      <article class="m2 m2-online" data-rv><img src="/assets/img/photos/lecture-hall.webp" alt="A full EVO lecture, the same classes streamed live on NexGen-Ed" loading="lazy"><div class="m2-glass"><span class="eyebrow">Online · NexGen-Ed</span><h3>NexGen<span class="it">-Ed</span></h3><p>EVO’s online arm: live classes on a weekly schedule, every class recorded, topical past papers, notes and query support, from anywhere.</p><ul class="m2-tags"><li>Live classes</li><li>Recordings</li><li>Past papers</li><li>Query support</li></ul><div class="btn-row"><a class="btn sm primary" data-wa="Assalam-o-Alaikum, I want to ask about online classes at NexGen-Ed." data-online href="#">WhatsApp NexGen-Ed</a><a class="btn sm glass" href="/register">Register</a></div></div></article>
+    </div>'''
+
 
 TILES = [
     ('c-a', 'classroom', 'Lecture rooms', 'Projector classrooms, step by step'),
@@ -86,7 +114,7 @@ def life():
     for i, (img, vid, k, t, p) in enumerate(LIFE):
         v = f' data-video="/assets/video/{vid}.mp4" data-title="{e(k)} · {e(t)}" data-sub="{e(p)}"' if vid else ''
         out.append(f'<article class="ev"{v} data-rv><img src="/assets/img/campus/{img}.webp" alt="{e(k)} {e(t)}" loading="lazy"><span class="no">{i+1:02d}</span><div class="t"><span class="mono">{e(k)}</span><h4>{e(t)}</h4><p>{e(p)}</p></div></article>')
-    out.append('<article class="ev" data-rv style="background:linear-gradient(160deg,#1d2468,#070920)"><img src="/assets/img/photos/building-evo.webp" alt="The EVO building before the renovation" loading="lazy" style="opacity:.55"><span class="no">07</span><div class="t"><span class="mono">Building EVO</span><h4>From scratch</h4><p>The founders documented the build, episode by episode.</p></div></article>')
+    out.append('<article class="ev" data-rv style="background:linear-gradient(160deg,#2a241d,#0c0b09)"><img src="/assets/img/photos/building-evo.webp" alt="The EVO building before the renovation" loading="lazy" style="opacity:.55"><span class="no">07</span><div class="t"><span class="mono">Building EVO</span><h4>From scratch</h4><p>The founders documented the build, episode by episode.</p></div></article>')
     return ''.join(out)
 
 QUOTES = [
@@ -117,7 +145,7 @@ def subject_table():
     return ''.join(rows)
 
 GEN = {'MARQUEE': marquee, 'FOUNDERS': founders, 'CELLS': cells, 'PROGS': progs, 'FACULTY_CARDS': faculty_cards, 'MOSAIC': mosaic,
-       'LIFE': life, 'QUOTES': quotes, 'FAQ': faq, 'SUBJECT_TABLE': subject_table, 'FACULTY_GRID': faculty_grid, 'FAC_FILTERS': fac_filters}
+       'LIFE': life, 'QUOTES': quotes, 'FAQ': faq, 'SUBJECT_TABLE': subject_table, 'FACULTY_GRID': faculty_grid, 'FAC_FILTERS': fac_filters, 'LEDGER': ledger, 'ARCHES': arches, 'MODES': modes}
 
 JSONLD = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"EVO Institute","alternateName":"EVO · An institute for O & A Levels","slogan":"Evolving together.","url":"%s/","logo":"%s/assets/img/evo-logo.png","image":"%s/og/og.jpg","telephone":"+92 323 2288077","address":{"@type":"PostalAddress","addressLocality":"Bahadurabad, Karachi","addressRegion":"Sindh","addressCountry":"PK"},"sameAs":["https://www.instagram.com/evo.institute/","https://www.instagram.com/nexgen_ed/"],"founder":[{"@type":"Person","name":"Mohammad Zaid Ayaz"},{"@type":"Person","name":"Arsalan Musani"},{"@type":"Person","name":"Osama Musani"}]}</script>''' % (SITE, SITE, SITE)
 
