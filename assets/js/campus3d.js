@@ -390,7 +390,7 @@ export async function createCampus(canvas, opts = {}) {
   let visible = true, raf = 0, last = performance.now(), t0 = last, activeStop = null;
   new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) loop(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && !raf) loop(); });
-  const resize = () => { const w = W(), h = H(); if (!w || !h) return; renderer.setSize(w, h, false); composer && composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < 760 ? 42 : 32; camera.updateProjectionMatrix(); };
+  const resize = () => { const w = W(), h = H(); if (!w || !h) return; renderer.setSize(w, h, false); composer && composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < 760 ? 50 : 32; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize);
   const offs = new THREE.Vector3();
   function loop() {
@@ -417,6 +417,7 @@ export async function createCampus(canvas, opts = {}) {
     let st = null, best = .045; Object.entries(STOP_P).forEach(([id, p]) => { const d = Math.abs(state.p - p); if (d < best) { best = d; st = id; } });
     if (manual) st = manual.id;
     if (st !== activeStop) { activeStop = st; opts.onStop && opts.onStop(st); }
+    { const w = W(), h = H(); if (w && w < 760) { const k = Math.max(0, 1 - state.p / .09); const oy = -h * .2 * k * k; if (Math.abs(oy - (camera.view ? camera.view.offsetY : 0)) > .5 || (!camera.view && oy)) { camera.setViewOffset(w, h, 0, oy, w, h); } } else if (camera.view) camera.clearViewOffset(); }
     opts.onFrame && opts.onFrame(state.p);
     raf = requestAnimationFrame(loop);
   }

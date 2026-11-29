@@ -157,6 +157,7 @@
       <div><span class="eyebrow">05 · The campus</span><h2 class="d2 split-l">Inside <span class="it o">the building.</span></h2></div>
       <div class="idx">Hover to play<br>Tap to open</div>
     </div>
+    <div class="reveal" data-reveal="/assets/img/photos/reveal-night.webp" data-rv style="margin-bottom:22px"><img src="/assets/img/photos/reveal-day.webp" alt="The EVO | NexGen-Ed building by day" loading="lazy"><span class="rv-hint">Move to switch the lights on</span><div class="rv-tx"><span class="eyebrow" style="color:#ffb27a">Day · Night</span><h3 class="d3">Same building, <span class="it o">after dark.</span></h3></div></div>
     <div class="mosaic" data-rv-group>{{MOSAIC}}</div>
     <div class="btn-row" style="margin-top:30px"><a class="btn glass" href="/campus">Turn the 3D campus</a></div>
   </div>
@@ -202,9 +203,11 @@
   <div class="wrap">
     <div class="sec-head">
       <div><span class="eyebrow">07 · Life at EVO</span><h2 class="d2 split-l">Not just <span class="it o">another batch.</span></h2></div>
-      <div class="rail-ctl" data-rail="#lifeRail"><button class="ib" data-dir="prev" aria-label="Previous" style="color:#fff"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button><button class="ib" data-dir="next" aria-label="Next" style="color:#fff"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button></div>
+      <div class="rail-ctl" data-wheel="#lifeWheel"><button class="ib" data-dir="prev" aria-label="Previous" style="color:#fff"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button><button class="ib" data-dir="next" aria-label="Next" style="color:#fff"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button></div>
     </div>
-    <div class="life" id="lifeRail">{{LIFE}}</div>
+    </div>
+  <div class="wheel cyl" id="lifeWheel" data-cyl style="--ww:320px;--wh:620px"><div class="wt">{{LIFE}}</div></div><div class="wheel-hint" style="color:#aeb3cf">Drag the cylinder · tap to play</div>
+  <div class="wrap">
   </div>
 </section>
 

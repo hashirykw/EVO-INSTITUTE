@@ -257,15 +257,16 @@
     $$('.wheel').forEach(w => {
       const t = w.querySelector('.wt'), items = [...t.children], n = items.length; if (!n) return;
       const cs = getComputedStyle(w), ww = parseFloat(cs.getPropertyValue('--ww')) || 300;
-      const full = n >= 8, step = full ? 360 / n : 22, r = Math.round((ww / 2 + 30) / Math.tan(step * Math.PI / 360));
+      const cyl = w.hasAttribute('data-cyl'), full = cyl || n >= 8, step = full ? 360 / n : 22, r = Math.round((ww / 2 + 30) / Math.tan(step * Math.PI / 360));
       let rot = 0, target = 0, drag = false, x0 = 0, r0 = 0, moved = false, idle = 0, vis = false;
       const minR = 0, maxR = (n - 1) * step;
-      t.style.transform = `translateZ(${-r}px)`;
+      t.style.transform = cyl ? `translateZ(${-r + 60}px) rotateX(-6deg)` : `translateZ(${-r}px)`;
       const layout = () => { let best = null, bd = 1e9;
         items.forEach((el, i) => { const a = i * step - rot, ad = Math.abs(((a % 360) + 540) % 360 - 180);
           el.style.transform = `rotateY(${a}deg) translateZ(${r}px)`;
-          const far = full ? ad : Math.abs(a); el.style.opacity = far > 80 ? 0 : String(1 - far / 110); el.style.filter = `blur(${Math.min(4, far / 18)}px)`;
-          el.style.pointerEvents = far > 60 ? 'none' : ''; if (far < bd) { bd = far; best = el; } });
+          const far = full ? ad : Math.abs(a);
+          if (cyl) { el.style.opacity = String(.22 + .78 * Math.pow(1 - far / 180, 1.6)); el.style.filter = `blur(${Math.min(3, far / 50)}px) brightness(${1 - far / 260})`; el.style.pointerEvents = far > 30 ? 'none' : ''; }
+          else { el.style.opacity = far > 80 ? 0 : String(1 - far / 110); el.style.filter = `blur(${Math.min(4, far / 18)}px)`; el.style.pointerEvents = far > 60 ? 'none' : ''; } if (far < bd) { bd = far; best = el; } });
         items.forEach(el => el.classList.toggle('front', el === best)); };
       const tick = () => { if (!drag) { if (vis && performance.now() - idle > 3500) target += full ? .04 : 0; if (!full) target = Math.max(minR, Math.min(maxR, target)); }
         rot += (target - rot) * .09; layout(); requestAnimationFrame(tick); };
@@ -314,4 +315,35 @@
       if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', () => setTimeout(go, 900)); setTimeout(go, 3500); }
   });
   window.EVOstore = store; window.EVOesc = esc;
+})();
+
+/* ---------- liquid cursor reveal: [data-reveal="top image"] over a base image ---------- */
+(() => {
+  const els = document.querySelectorAll('[data-reveal]'); if (!els.length) return;
+  els.forEach(el => {
+    const top = new Image(); top.src = el.dataset.reveal;
+    const cv = document.createElement('canvas'), mk = document.createElement('canvas'); cv.className = 'rv-cv'; el.appendChild(cv);
+    const g = cv.getContext('2d'), m = mk.getContext('2d');
+    const blobs = Array.from({ length: 9 }, (_, i) => ({ x: -999, y: -999, r: 115 - i * 8 }));
+    let W = 0, H = 0, mx = -999, my = -999, inside = false, vis = false, raf = 0, auto = 0, power = 0;
+    const size = () => { const r = el.getBoundingClientRect(), d = Math.min(devicePixelRatio, 1.5); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d); mk.width = W >> 1; mk.height = H >> 1; };
+    size(); addEventListener('resize', size);
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * W; my = (e.clientY - r.top) / r.height * H; inside = true; });
+    el.addEventListener('pointerleave', () => { inside = false; });
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) loop(); }).observe(el);
+    function loop() {
+      if (!vis) { raf = 0; return; }
+      if (!inside) { auto += .012; mx = W * (.5 + .3 * Math.cos(auto)); my = H * (.5 + .25 * Math.sin(auto * 1.7)); }
+      power += ((inside ? 1 : .55) - power) * .06;
+      let px = mx, py = my;
+      blobs.forEach((b, i) => { const k = i ? .32 : .5; if (b.x < -900) { b.x = px; b.y = py; } b.x += (px - b.x) * k; b.y += (py - b.y) * k; px = b.x; py = b.y; });
+      const s = W / 900;
+      m.clearRect(0, 0, mk.width, mk.height); m.filter = 'blur(10px)'; m.fillStyle = '#000';
+      blobs.forEach((b, i) => { m.beginPath(); m.arc(b.x / 2, b.y / 2, Math.max(6, b.r * s * power * (1 + .08 * Math.sin(performance.now() / 300 + i))) * 1.6, 0, 7); m.fill(); });
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+      if (top.complete && top.naturalWidth) { const ir = top.naturalWidth / top.naturalHeight, cr = W / H; let dw = W, dh = H, dx = 0, dy = 0; if (ir > cr) { dw = H * ir; dx = (W - dw) / 2; } else { dh = W / ir; dy = (H - dh) / 2; } g.drawImage(top, dx, dy, dw, dh); }
+      g.globalCompositeOperation = 'destination-in'; g.filter = 'contrast(1)'; g.drawImage(mk, 0, 0, W, H);
+      raf = requestAnimationFrame(loop);
+    }
+  });
 })();
