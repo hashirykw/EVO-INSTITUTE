@@ -495,3 +495,19 @@
     d.style.pointerEvents = ''; d.classList.toggle('yield', hit); };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true }); setTimeout(check, 1200);
 })();
+
+/* ---------- torn paper edges between sections of different paper ---------- */
+(() => {
+  const skip = el => el.matches('.tour,.drive,.mp2,.zoomout,.explore,[data-app] *');
+  const kind = el => { const bg = getComputedStyle(el).backgroundImage; return bg.includes('brown-tile') ? 'brown' : bg.includes('latte-tile') ? 'latte' : bg.includes('paper-tile') ? 'paper' : 'other'; };
+  const run = () => {
+    document.querySelectorAll('.tear').forEach(t => t.remove());
+    const list = [...document.querySelectorAll('main > section, main > div > section, footer.foot2')].filter(s => s.offsetHeight > 40);
+    let prev = null;
+    list.forEach(s => { const k = skip(s) ? 'other' : kind(s);
+      if (prev && k !== 'other' && k !== prev) { const t = document.createElement('span'); t.className = 'tear ' + (k === 'paper' ? '' : k); t.setAttribute('aria-hidden', 'true'); s.prepend(t); }
+      prev = k; });
+  };
+  run();
+  new MutationObserver(() => requestAnimationFrame(run)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();

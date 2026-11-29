@@ -1768,3 +1768,26 @@ html[data-theme="dark"] .paper::after{background:
   linear-gradient(var(--g-lt) 1px,transparent 1px) -1px -1px/24px 24px,
   linear-gradient(90deg,var(--g-lt) 1px,transparent 1px) -1px -1px/24px 24px,
   radial-gradient(90% 70% at 15% 0%,rgba(196,140,88,.3),rgba(42,31,23,0) 60%)!important;opacity:1!important;mix-blend-mode:normal!important}
+
+/* ===== v7: Clarus / portfolio paper styling — crumpled graph-paper tiles + torn edges ===== */
+:root{--tear-h:3rem;--tile-paper:#eeebe5 url(../img/tex/paper-tile.webp) 0 0/1008px 1008px repeat;--tile-latte:#e3d3bb url(../img/tex/latte-tile.webp) 0 0/1008px 1008px repeat;--tile-brown:#2a1f17 url(../img/tex/brown-tile.webp) 0 0/1008px 1008px repeat}
+.paper{background:var(--tile-paper)!important}
+.paper.paper-2{background:var(--tile-latte)!important}
+.paper::after{display:none!important}
+.night,.mp2,.zoomout,.drive,.foot2{background:var(--tile-brown)!important}
+.night::before{display:none!important}
+.night::after,.foot2::after{background:radial-gradient(90% 70% at 80% 0%,rgba(214,150,90,.28),rgba(42,31,23,0) 60%)!important}
+html:not([data-theme="dark"]) [data-tone-light="paper"]{background:var(--tile-latte)!important}
+html:not([data-theme="dark"]) [data-tone-light="paper"]::after{background:radial-gradient(80% 70% at 75% 0%,rgba(255,190,120,.3),rgba(227,211,187,0) 60%)!important}
+html[data-theme="dark"] .paper,html[data-theme="dark"] .paper.paper-2,html[data-theme="dark"] .main.paper,html[data-theme="dark"] .modal .box{background:var(--tile-brown)!important}
+html[data-theme="dark"] .paper::after{display:block!important;background:radial-gradient(90% 70% at 15% 0%,rgba(214,150,90,.18),rgba(42,31,23,0) 60%)!important;opacity:1!important}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#2a1f17}
+section,footer.foot2{position:relative}
+.tear{position:absolute;left:0;right:0;top:calc(1px - var(--tear-h));height:var(--tear-h);z-index:4;pointer-events:none;
+  -webkit-mask:url(../img/tex/tear-t.svg) 0 0/1440px var(--tear-h) repeat-x;mask:url(../img/tex/tear-t.svg) 0 0/1440px var(--tear-h) repeat-x;
+  background:url(../img/tex/fringe-t-light.svg) 0 0/1440px var(--tear-h) repeat-x,#eeebe5 url(../img/tex/paper-tile.webp) 0 100%/1008px 1008px repeat;
+  filter:drop-shadow(0 -2px 3px rgba(0,0,0,.12))}
+.tear.latte{background:url(../img/tex/fringe-t-light.svg) 0 0/1440px var(--tear-h) repeat-x,#e3d3bb url(../img/tex/latte-tile.webp) 0 100%/1008px 1008px repeat}
+.tear.brown{background:url(../img/tex/fringe-t-dark.svg) 0 0/1440px var(--tear-h) repeat-x,#2a1f17 url(../img/tex/brown-tile.webp) 0 100%/1008px 1008px repeat}
+@media(max-width:760px){:root{--tear-h:2rem}}
+.foot2{overflow:visible!important;overflow-x:clip!important}.phero{overflow:visible!important;overflow-x:clip!important}
