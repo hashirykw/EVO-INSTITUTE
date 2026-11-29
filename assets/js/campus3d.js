@@ -448,6 +448,7 @@ export async function createCampus(canvas, opts = {}) {
     if (st !== activeStop) { activeStop = st; opts.onStop && opts.onStop(st); }
     { const w = W(), h = H();
       if (w && (w < 760 || (w < 1100 && w / h < 1.15))) { const k = Math.max(0, 1 - state.p / .09); const oy = -h * (w < 760 ? .2 : .24) * k * k; if (!camera.view || Math.abs(camera.view.offsetY - oy) > .5) camera.setViewOffset(w, h, 0, oy, w, h); }
+      else if (w && manual && opts.explore) { const ox = -w * .13; if (!camera.view || Math.abs(camera.view.offsetX - ox) > .5) camera.setViewOffset(w, h, ox, 0, w, h); }
       else if (w && !manual) { const m = Math.min(1, Math.max(0, (state.p - .1) / .04)) * Math.min(1, Math.max(0, (.9 - state.p) / .04)); const intro = Math.max(0, 1 - state.p / .08); const ox = w * .13 * m - w * .16 * intro * 1; if (!camera.view || Math.abs(camera.view.offsetX - ox) > .5) camera.setViewOffset(w, h, ox, 0, w, h); }
       else if (camera.view) camera.clearViewOffset(); }
     opts.onFrame && opts.onFrame(state.p);

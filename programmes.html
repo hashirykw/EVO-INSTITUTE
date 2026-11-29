@@ -35,7 +35,7 @@
 <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.min.js"}}</script>
-<link rel="stylesheet" href="/assets/css/evo.css?v=c514fb4a">
+<link rel="stylesheet" href="/assets/css/evo.css?v=5dce1bb3">
 
 </head>
 <body data-page="programmes" data-tone="paper">
@@ -57,8 +57,6 @@
       <a href="/contact">Visit</a>
     </nav>
     <div class="nav-r">
-      <button class="ib snd hide-m" aria-label="Sound" title="Sound"><svg class="on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13 7.5a3.5 3.5 0 010 5M15.2 5.5a6.5 6.5 0 010 9"/></svg><svg class="off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 8l4 4M17.5 8l-4 4"/></svg></button>
-      <button class="ib thm" aria-label="Switch light or dark theme" title="Light / dark"><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16.5 12.5A7 7 0 017.5 3.5a7 7 0 109 9z"/></svg></button>
       <button class="ib hide-m" data-pop="pop-signin" aria-expanded="false" aria-label="Sign in" title="Sign in"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></svg></button>
       <a class="btn sm primary nav-reg" href="/register">Register</a>
       <button class="ib menu-b" data-pop="pop-menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="hb"><i></i><i></i><i></i></span></button>
@@ -83,7 +81,7 @@
     <a href="/teachers"><span>Faculty</span>Teacher desk</a>
     <a data-wa="" href="#"><span>WhatsApp</span>0323 2288077</a>
   </div>
-  <div class="pop-x"><button class="thm-row" type="button"><span>Theme</span><b class="l">Light</b><b class="d">Dark</b></button><a class="btn sm primary" href="/register">Register now</a></div>
+  <div class="pop-x"><a class="btn sm primary" href="/register">Register now</a></div>
 </div>
 
 <div class="pop" id="pop-signin" role="dialog" aria-label="Sign in">
@@ -212,11 +210,18 @@
     <a class="nx" href="https://nexlyr.solutions" target="_blank" rel="noopener"><span class="nx-k">Designed &amp; built by</span><b>Nexlyr</b><span class="nx-s">Solutions</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a>
   </div></div>
 </footer>
-<script src="/config.js?v=c514fb4a"></script>
+<div class="dock" role="group" aria-label="Display and sound controls">
+  <button class="tgl" data-theme-btn aria-label="Switch light or dark mode">
+    <span class="tgl-t"><span class="t-l">Light<br>Mode</span><span class="t-d">Dark<br>Mode</span></span>
+    <span class="tgl-k"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg></span>
+  </button>
+  <button class="snd dsnd" aria-pressed="true" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 8.8H3.4v6.4h3.1L11 19Z" fill="currentColor" fill-opacity=".22"/><path d="M15.2 9.3a4 4 0 0 1 0 5.4M18 6.6a7.8 7.8 0 0 1 0 10.8" class="snd-w"/><path d="M4 20 20 4" class="snd-x" stroke-width="2.1"/></svg></button>
+</div>
+<script src="/config.js?v=5dce1bb3"></script>
 <script src="/assets/vendor/lenis.min.js"></script>
 <script src="/assets/vendor/gsap.min.js"></script>
 <script src="/assets/vendor/ScrollTrigger.min.js"></script>
-<script src="/assets/js/evo.js?v=c514fb4a"></script>
+<script src="/assets/js/evo.js?v=5dce1bb3"></script>
 
 </body>
 </html>

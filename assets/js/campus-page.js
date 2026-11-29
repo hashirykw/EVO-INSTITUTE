@@ -13,7 +13,7 @@ const INFO = {
   food: ['Outside', 'Chatakh', 'Your go-to food spot at EVO: the red kiosk in the courtyard.', '/assets/img/campus/food.webp', '/assets/video/food.mp4']
 };
 const list = $('#exList'), card = $('#exCard');
-list.innerHTML = STOPS.map((s, i) => `<li><button data-go="${s.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${INFO[s.id][1].replace(/<[^>]+>/g, '')}<small>${INFO[s.id][0]}</small></button></li>`).join('');
+list.innerHTML = STOPS.map((s, i) => `<li><button data-go="${s.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="nm">${INFO[s.id][1].replace(/<[^>]+>/g, '')}<small>${INFO[s.id][0]}</small></span></button></li>`).join('');
 let ctl;
 function show(id) {
   document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === id));
@@ -30,5 +30,5 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go);
   const v = e.target.closest('[data-vid]'); if (v && window.EVOvideo) EVOvideo(v.dataset.vid);
 });
-createCampus($('#exCv'), {}).then(c => { ctl = c; $('#exCv').classList.add('on'); $('#exLoad').classList.add('done'); c.exterior(); })
+createCampus($('#exCv'), { explore: true }).then(c => { ctl = c; $('#exCv').classList.add('on'); $('#exLoad').classList.add('done'); c.exterior(); })
   .catch(err => { console.warn(err); $('#exLoad').innerHTML = '<img src="/assets/img/photos/facade-night.webp" alt="EVO Institute at night" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">'; });

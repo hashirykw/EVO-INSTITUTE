@@ -480,6 +480,18 @@
   const root = document.documentElement;
   const set = t => { root.setAttribute('data-theme', t); try { localStorage.setItem('evo-theme', t); } catch (e) {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#120e0b' : '#17140f'; window.__navUpdate && window.__navUpdate(); window.EVOSnd && EVOSnd.tick && EVOSnd.tick(); };
   if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', 'light');
-  document.addEventListener('click', e => { if (e.target.closest('.thm,.thm-row')) { const cur = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.addEventListener('click', e => { if (e.target.closest('[data-theme-btn],.thm,.thm-row')) { const cur = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.classList.add('theme-anim'); set(cur); setTimeout(() => root.classList.remove('theme-anim'), 700); } });
+})();
+
+/* ---------- floating dock: step aside when a button passes under it ---------- */
+(() => {
+  const d = document.querySelector('.dock'); if (!d) return;
+  requestAnimationFrame(() => setTimeout(() => d.classList.add('ready'), 600));
+  let raf = 0;
+  const check = () => { raf = 0; const r = d.getBoundingClientRect(); if (!r.width) return; d.style.pointerEvents = 'none';
+    const pts = []; for (let i = 0; i <= 5; i++) for (let j = 0; j <= 2; j++) pts.push([r.left + 4 + (r.width - 8) * i / 5, r.top + 2 + (r.height - 4) * j / 2]);
+    const hit = pts.some(([x, y]) => { const el = document.elementFromPoint(x, y); return el && el.closest('.btn,a,button,input,textarea,select,.opt,label,.dv-hud,.tour-map,.tour-ui,.ex-rooms,.hero-meta,.drive,.mp2-title') && !el.closest('.dock'); });
+    d.style.pointerEvents = ''; d.classList.toggle('yield', hit); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true }); setTimeout(check, 1200);
 })();
