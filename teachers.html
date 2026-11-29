@@ -6,7 +6,7 @@
 <title>Teacher desk · EVO Institute</title>
 <meta name="description" content="EVO teacher desk: attendance, marks, AI test approvals, students and announcements. Apply to teach at EVO.">
 <link rel="canonical" href="https://evo-institute.nexlyr.solutions/teachers">
-<meta name="theme-color" content="#0c0b09">
+<meta name="theme-color" content="#17140f">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EVO Institute">
@@ -24,6 +24,10 @@
 <meta name="twitter:title" content="Teacher desk · EVO Institute">
 <meta name="twitter:description" content="EVO teacher desk: attendance, marks, AI test approvals, students and announcements. Apply to teach at EVO.">
 <meta name="twitter:image" content="https://evo-institute.nexlyr.solutions/og/og.jpg">
+<script>try{var t=localStorage.getItem("evo-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -31,7 +35,7 @@
 <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.min.js"}}</script>
-<link rel="stylesheet" href="/assets/css/evo.css?v=98e058df">
+<link rel="stylesheet" href="/assets/css/evo.css?v=b2ee1175">
 
 </head>
 <body data-page="teacher" data-tone="night">
@@ -54,9 +58,10 @@
     </nav>
     <div class="nav-r">
       <button class="ib snd hide-m" aria-label="Sound" title="Sound"><svg class="on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13 7.5a3.5 3.5 0 010 5M15.2 5.5a6.5 6.5 0 010 9"/></svg><svg class="off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 8l4 4M17.5 8l-4 4"/></svg></button>
+      <button class="ib thm" aria-label="Switch light or dark theme" title="Light / dark"><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16.5 12.5A7 7 0 017.5 3.5a7 7 0 109 9z"/></svg></button>
       <button class="ib hide-m" data-pop="pop-signin" aria-expanded="false" aria-label="Sign in" title="Sign in"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></svg></button>
-      <a class="btn sm primary hide-m" href="/register">Register</a>
-      <button class="ib" data-pop="pop-menu" aria-expanded="false" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h14M3 10h14M8 14h9"/></svg></button>
+      <a class="btn sm primary nav-reg" href="/register">Register</a>
+      <button class="ib menu-b" data-pop="pop-menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="hb"><i></i><i></i><i></i></span></button>
     </div>
   </div>
 </header>
@@ -78,6 +83,7 @@
     <a href="/teachers"><span>Faculty</span>Teacher desk</a>
     <a data-wa="" href="#"><span>WhatsApp</span>0323 2288077</a>
   </div>
+  <div class="pop-x"><button class="thm-row" type="button"><span>Theme</span><b class="l">Light</b><b class="d">Dark</b></button><a class="btn sm primary" href="/register">Register now</a></div>
 </div>
 
 <div class="pop" id="pop-signin" role="dialog" aria-label="Sign in">
@@ -125,11 +131,11 @@
 </div>
 </div></main>
 
-<script src="/config.js?v=98e058df"></script>
+<script src="/config.js?v=b2ee1175"></script>
 <script src="/assets/vendor/lenis.min.js"></script>
 <script src="/assets/vendor/gsap.min.js"></script>
 <script src="/assets/vendor/ScrollTrigger.min.js"></script>
-<script src="/assets/js/evo.js?v=98e058df"></script>
-<script src="/assets/js/portal.js?v=98e058df"></script>
+<script src="/assets/js/evo.js?v=b2ee1175"></script>
+<script src="/assets/js/portal.js?v=b2ee1175"></script>
 </body>
 </html>

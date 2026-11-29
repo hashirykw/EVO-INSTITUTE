@@ -122,7 +122,7 @@ const BOARDS = [
     card: ['05 · Admissions', 'Join <span class="it o">EVO.</span>', 'Pick your level, subjects and teachers, and send it to the front desk in one message. Or try the portal with a demo account first.', [['/register', 'Register now', 'primary'], ['/register#demo', 'Demo account', 'ghost']]] }
 ];
 const dv = $('#drive');
-if (dv) {
+if (dv) (() => {
   const card = $('#dvCard'), tag = $('#dvTag');
   let drv = null, shown = -2;
   const prog = () => { const r = dv.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
@@ -139,10 +139,39 @@ if (dv) {
   };
   const onDv = () => { const p = prog(); drv && drv.setProgress(p); $('.dv-head').style.opacity = Math.max(0, 1 - p / .05); $('#dvBar').style.transform = `scaleX(${p})`; };
   addEventListener('scroll', onDv, { passive: true });
+  const vid = dv.querySelector('.dv-video');
+  const videoMode = matchMedia('(max-width: 820px)').matches;
+  /* ---- phones: the real sunset drive, scrubbed by scroll, pausing at each billboard ---- */
+  if (videoMode && vid) {
+    dv.classList.add('vmode');
+    vid.removeAttribute('loop'); vid.src = '/assets/video/sunset-drive-scrub.mp4'; vid.preload = 'auto'; vid.pause();
+    const n = BOARDS.length, vb = document.createElement('div'); vb.className = 'vboard'; dv.querySelector('.drive-stick').appendChild(vb);
+    const seg = 1 / (n + 1), lead = seg * .6, per = (1 - lead - seg * .4) / n;
+    const map = p => { // -> { f: 0..1 of the clip, hold }
+      const D = n + 1; // driving pieces
+      if (p < lead) return { f: (p / lead) / D, hold: -1 };
+      let q = p - lead;
+      for (let i = 0; i < n; i++) { if (q < per * .5) return { f: (i + 1) / D, hold: i, k: q / (per * .5) }; q -= per * .5;
+        if (q < per * .5 || i === n - 1) return { f: Math.min(1, (i + 1 + Math.min(1, q / (per * .5))) / D), hold: -1 }; q -= per * .5; }
+      return { f: 1, hold: -1 };
+    };
+    let tgt = 0, cur = 0, lastT = 0, kmh = 0, hold = -2;
+    const drawBoard = i => { const b = BOARDS[i];
+      vb.className = 'vboard' + (b.dark ? ' dark' : '');
+      vb.innerHTML = `<div class="vb-face"><span class="vb-k">${b.kicker}</span><b>${b.t1}</b><i>${b.t2}</i><small>${b.line}</small><img src="/assets/img/${b.dark ? 'evo-logo-white' : 'evo-logo'}.png" alt=""></div><span class="vb-pole"></span>`; };
+    const onScrollV = () => { const p = prog(); const m = map(p); tgt = m.f; $('.dv-head').style.opacity = Math.max(0, 1 - p / .05); $('#dvBar').style.transform = `scaleX(${p})`;
+      if (m.hold !== hold) { hold = m.hold; if (hold >= 0) { drawBoard(hold); vb.classList.remove('in'); void vb.offsetWidth; vb.classList.add('in'); } else vb.classList.remove('in'); showCard(hold); tag.style.opacity = hold >= 0 ? 0 : 1; } };
+    addEventListener('scroll', onScrollV, { passive: true });
+    const loop = () => { if (vid.duration) { cur += (tgt - cur) * .14; const t = cur * (vid.duration - .05); if (Math.abs(t - vid.currentTime) > .02) { try { vid.fastSeek ? vid.fastSeek(t) : (vid.currentTime = t); } catch (e) {} }
+      const now = performance.now(), sp = Math.abs(t - lastT) / Math.max(.016, (now - (loop.t || now)) / 1000); loop.t = now; lastT = t; kmh += (Math.min(120, sp * 70) - kmh) * .1; $('#dvKmh').textContent = Math.round(kmh); }
+      requestAnimationFrame(loop); };
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); vid.load(); vid.addEventListener('loadedmetadata', () => { onScrollV(); loop(); }, { once: true }); } }, { rootMargin: '150% 0px' }); io.observe(dv);
+    tag.style.opacity = 1;
+    return;
+  }
   const mount = () => import('/assets/js/drive3d.js').then(m => m.createDrive($('#dvCv'), BOARDS, {
     onHold: showCard,
     onFrame: f => { $('#dvKmh').textContent = Math.min(120, f.kmh); tag.style.transform = `translate(${f.sx * 100}vw, ${f.sy * 100}vh)`; tag.style.opacity = f.sy > 0 && f.sy < 1 && f.hold < .3 ? 1 : 0; }
   })).then(d => { drv = d; $('#dvCv').classList.add('on'); setTimeout(() => vid && vid.pause(), 1500); onDv(); }).catch(e => { console.warn('drive unavailable', e); dv.classList.add('no3d'); });
-  const vid = dv.querySelector('.dv-video');
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); if (vid) { vid.preload = 'auto'; vid.play().catch(() => {}); } mount(); } }, { rootMargin: '150% 0px' }); io.observe(dv);
-}
+})();

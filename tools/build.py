@@ -141,7 +141,7 @@ def subject_table():
     for s in cfg['subjects']:
         t = FAC.get(s['t'])
         who = f'<a href="#" data-faculty="{t["id"]}" class="tl">{e(t["short"])}</a>' if t else '<span class="small">Ask the front desk</span>'
-        rows.append(f'<tr><td><b>{e(s["s"])}</b></td><td class="mono">{e(s["o"] or "—")}</td><td class="mono">{e(s["ig"] or "—")}</td><td class="mono">{e(s["a"] if s["a"] != "✓" else "new syllabus") if s["a"] else "—"}</td><td>{who}</td></tr>')
+        rows.append(f'<tr><td data-l="Subject"><b>{e(s["s"])}</b></td><td class="mono" data-l="O Level">{e(s["o"] or "—")}</td><td class="mono" data-l="IGCSE">{e(s["ig"] or "—")}</td><td class="mono" data-l="AS &amp; A Level">{e(s["a"] if s["a"] != "✓" else "new syllabus") if s["a"] else "—"}</td><td data-l="Taught by">{who}</td></tr>')
     return ''.join(rows)
 
 GEN = {'MARQUEE': marquee, 'FOUNDERS': founders, 'CELLS': cells, 'PROGS': progs, 'FACULTY_CARDS': faculty_cards, 'MOSAIC': mosaic,
