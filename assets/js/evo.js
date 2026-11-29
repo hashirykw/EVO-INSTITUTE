@@ -133,7 +133,7 @@
       last = y;
       const probe = document.elementsFromPoint(window.innerWidth / 2, 40).find(el => el.closest && el.closest('[data-tone]') && !el.closest('.nav'));
       const host = probe ? probe.closest('[data-tone]') : null;
-      const dark = document.documentElement.dataset.theme === 'dark'; nav.classList.toggle('on-paper', !dark && (host ? host.dataset.tone === 'paper' : !document.body.dataset.tone || document.body.dataset.tone === 'paper'));
+      const dark = document.documentElement.dataset.theme === 'dark'; const tone = host ? ((!dark && host.dataset.toneLight) || host.dataset.tone) : (document.body.dataset.tone || 'paper'); nav.classList.toggle('on-paper', !dark && tone === 'paper');
     };
     update(); window.addEventListener('scroll', update, { passive: true }); window.__navUpdate = update;
   }
@@ -478,7 +478,7 @@
 /* ---------- light / dark theme ---------- */
 (() => {
   const root = document.documentElement;
-  const set = t => { root.setAttribute('data-theme', t); try { localStorage.setItem('evo-theme', t); } catch (e) {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#120e0b' : '#17140f'; window.__navUpdate && window.__navUpdate(); window.EVOSnd && EVOSnd.tick && EVOSnd.tick(); };
+  const set = t => { root.setAttribute('data-theme', t); try { localStorage.setItem('evo-theme-v2', t); } catch (e) {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#120e0b' : '#17140f'; window.__navUpdate && window.__navUpdate(); window.EVOSnd && EVOSnd.tick && EVOSnd.tick(); };
   if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', 'light');
   document.addEventListener('click', e => { if (e.target.closest('[data-theme-btn],.thm,.thm-row')) { const cur = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.classList.add('theme-anim'); set(cur); setTimeout(() => root.classList.remove('theme-anim'), 700); } });

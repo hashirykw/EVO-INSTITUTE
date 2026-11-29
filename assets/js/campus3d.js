@@ -74,10 +74,13 @@ export async function createCampus(canvas, opts = {}) {
   renderer.setSize(W(), H(), false);
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x14110e, 80, 170);
-  scene.background = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .66, h * .3, 10, w * .5, h * .55, w * .8); r.addColorStop(0, '#5a3418'); r.addColorStop(.28, '#2a1d14'); r.addColorStop(.62, '#14110e'); r.addColorStop(1, '#0a0908'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x2e2219, 80, 170);
+  const BG_DARK = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .66, h * .3, 10, w * .5, h * .55, w * .8); r.addColorStop(0, '#7a4a26'); r.addColorStop(.3, '#4a3424'); r.addColorStop(.65, '#33251b'); r.addColorStop(1, '#261c15'); g.fillStyle = r; g.fillRect(0, 0, w, h);
     const hz = g.createLinearGradient(0, h * .55, 0, h); hz.addColorStop(0, 'rgba(238,106,18,0)'); hz.addColorStop(.5, 'rgba(238,106,18,.07)'); hz.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hz; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,236,214,${rnd(.05, .3)})`; const s = rnd(.6, 1.4); g.fillRect(rnd(0, w), rnd(0, h * .5), s, s); } });
+  const BG_LIGHT = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .66, h * .28, 10, w * .5, h * .55, w * .85); r.addColorStop(0, '#fff2dc'); r.addColorStop(.35, '#f8dfbf'); r.addColorStop(.7, '#efcfa8'); r.addColorStop(1, '#e2bc90'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    const sun = g.createRadialGradient(w * .7, h * .26, 0, w * .7, h * .26, w * .35); sun.addColorStop(0, 'rgba(255,170,90,.35)'); sun.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = sun; g.fillRect(0, 0, w, h); });
+  scene.background = BG_DARK;
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .3;
   const camera = new THREE.PerspectiveCamera(32, W() / H(), .35, 260);
   let composer = null, bloom = null;
@@ -92,6 +95,16 @@ export async function createCampus(canvas, opts = {}) {
   const moon = new THREE.DirectionalLight(0xffcf9e, 1.75); moon.position.set(-24, 20, 18); moon.castShadow = true; moon.shadow.mapSize.set(mobile() ? 1024 : 4096, mobile() ? 1024 : 4096);
   Object.assign(moon.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 90 }); moon.shadow.bias = -.00025; moon.shadow.normalBias = .03; moon.shadow.radius = 5; scene.add(moon);
   const rim = new THREE.DirectionalLight(0xff8a3d, .7); rim.position.set(20, 8, -20); scene.add(rim);
+  let isDark = null;
+  const applyTheme = () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; if (d === isDark) return; isDark = d;
+    scene.background = d ? BG_DARK : BG_LIGHT; scene.fog.color.set(d ? 0x2e2219 : 0xe9dcc8);
+    renderer.toneMappingExposure = d ? 1.02 : 1.12;
+    hemi.color.set(d ? 0xffe6cc : 0xfff6ea); hemi.groundColor.set(d ? 0x2a1f16 : 0x8a7a66);
+    moon.color.set(d ? 0xffcf9e : 0xfff1dc); moon.intensity = d ? 1.75 : 2.6; rim.intensity = d ? .7 : .35;
+    scene.environmentIntensity = d ? .3 : .55;
+    if (bloom) { bloom.strength = d ? .26 : .1; bloom.threshold = d ? .92 : .97; } };
+  applyTheme();
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const indoor = new THREE.AmbientLight(0xfff1dc, 0); scene.add(indoor);
 
   const root = new THREE.Group(); scene.add(root);
@@ -405,7 +418,7 @@ export async function createCampus(canvas, opts = {}) {
     upper.traverse(o => { if (o.isMesh) o.scale.y = 1; });
     indoor.intensity = s.inside * .28; lights.forEach(l => l.intensity = s.inside * 2.2);
     wallMeshes.forEach(w => w.scale.y = 1 - .62 * s.inside);
-    hemi.intensity = .72 + s.inside * .25;
+    hemi.intensity = (isDark ? .72 : 1.05) + s.inside * .25;
   }
 
   /* interaction */
