@@ -1634,3 +1634,6 @@ html[data-theme="dark"] .paper::after{opacity:.55!important}
 .voices-grid .q{padding:26px 22px}
 .fac-hero h1.d1{font-size:clamp(52px,6.2vw,100px)}
 html[data-theme="dark"] .statement{color:#f4eee5}html[data-theme="dark"] .statement .dim{color:rgba(244,238,229,.42)}
+@media(max-width:1200px){.nav .links{display:none}.nav-r{margin-left:auto}}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){.tour-intro::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,rgba(12,11,9,.9) 0%,rgba(12,11,9,.65) 60%,rgba(12,11,9,0));pointer-events:none;z-index:-1}.tour-intro .hero-copy{max-width:560px}}
+@media(min-width:761px) and (max-width:1200px) and (orientation:landscape){.tour-intro .hero-copy{max-width:480px}.tour-intro h1{font-size:clamp(58px,7.4vw,96px)}.tour-intro .hero-meta{display:none}}
