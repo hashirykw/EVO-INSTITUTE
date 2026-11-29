@@ -1,0 +1,317 @@
+/* EVO Institute · core behaviour (every page). Built by Nexlyr Solutions. */
+(() => {
+  const C = window.EVO || {};
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- icons ---------- */
+  const I = {
+    arrow: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>',
+    close: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+    play: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"/></svg>',
+    send: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10h13M11 5l5 5-5 5"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 000-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.2c0-.1-.2-.2-.5-.3z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>'
+  };
+  window.EVOI = I;
+
+  /* ---------- sound (soft, made in the browser) ---------- */
+  const Snd = (() => {
+    let ctx = null, on = store.get('evo-sound', true);
+    const ok = () => { if (!on) return null; if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+    const tone = (f, t0, d, g = .05, type = 'sine') => { const c = ok(); if (!c) return; const o = c.createOscillator(), a = c.createGain(), lp = c.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 3200; o.type = type; o.frequency.value = f; const t = c.currentTime + t0;
+      a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(lp); lp.connect(a); a.connect(c.destination); o.start(t); o.stop(t + d + .02); };
+    const api = {
+      tick() { tone(1850, 0, .05, .012, 'triangle'); },
+      click() { tone(660, 0, .12, .05, 'sine'); tone(1320, .004, .09, .018, 'sine'); },
+      open() { tone(523.25, 0, .5, .035); tone(783.99, .07, .6, .03); },
+      close() { tone(783.99, 0, .35, .025); tone(523.25, .06, .4, .02); },
+      ok() { tone(523.25, 0, .5, .035); tone(659.25, .09, .5, .032); tone(1046.5, .18, .8, .028); },
+      err() { tone(220, 0, .25, .05, 'triangle'); tone(196, .1, .3, .04, 'triangle'); },
+      get on() { return on; },
+      toggle() { on = !on; store.set('evo-sound', on); if (on) api.ok(); sync(); return on; }
+    };
+    const sync = () => $$('.snd').forEach(b => { b.classList.toggle('muted', !on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on' : 'Sound off'; });
+    document.addEventListener('DOMContentLoaded', sync);
+    return api;
+  })();
+  window.EVOSnd = Snd;
+
+  /* ---------- buttons: rolling label + sliding arrow ---------- */
+  function upgradeButtons(root = document) {
+    $$('.btn:not([data-up])', root).forEach(b => {
+      b.dataset.up = 1;
+      if (b.dataset.plain !== undefined) return;
+      const t = b.textContent.trim();
+      b.innerHTML = `<span class="lb"><span>${esc(t)}</span><span aria-hidden="true">${esc(t)}</span></span><span class="ar" aria-hidden="true">${I.arrow}${I.arrow}</span>`;
+    });
+  }
+  window.EVOup = upgradeButtons;
+
+  /* ---------- toast ---------- */
+  let tT;
+  function toast(msg, ms = 3200) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), ms); }
+  window.EVOtoast = toast;
+
+  /* ---------- WhatsApp ---------- */
+  const wa = (text, online) => `https://wa.me/${online ? C.onlineWhatsapp : C.whatsapp}?text=${encodeURIComponent(text || 'Assalam-o-Alaikum, I would like to know more about EVO Institute.')}`;
+  window.EVOwa = wa;
+
+  /* ---------- modal ---------- */
+  let lastFocus = null;
+  function modal(html, cls = '') {
+    let m = $('#evo-modal');
+    if (!m) { m = document.createElement('div'); m.id = 'evo-modal'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      m.innerHTML = `<div class="scrim" data-close></div><div class="box"><button class="ib x" data-close aria-label="Close">${I.close}</button><div class="mc"></div></div>`;
+      document.body.appendChild(m);
+      m.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); }); }
+    lastFocus = document.activeElement;
+    m.querySelector('.box').className = 'box ' + cls;
+    m.querySelector('.mc').innerHTML = html;
+    upgradeButtons(m);
+    m.classList.add('open'); document.documentElement.style.overflow = 'hidden'; window.__lenis && window.__lenis.stop();
+    Snd.open(); setTimeout(() => m.querySelector('.x').focus(), 60);
+    return m;
+  }
+  function closeModal() { const m = $('#evo-modal'); if (!m || !m.classList.contains('open')) return;
+    m.classList.remove('open'); document.documentElement.style.overflow = ''; window.__lenis && window.__lenis.start();
+    $$('video', m).forEach(v => v.pause()); Snd.close(); lastFocus && lastFocus.focus && lastFocus.focus(); }
+  window.EVOmodal = modal; window.EVOclose = closeModal;
+
+  /* faculty profile pop-up */
+  function facultyModal(id) {
+    const f = (C.faculty || []).find(x => x.id === id); if (!f) return;
+    const ph = f.photo ? `<img src="${f.photo}" alt="${esc(f.short)}">` : `<div class="ini">${esc(f.initials || f.name[0])}</div>`;
+    const dl = (f.facts || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    const links = (f.links || []).map(([k, u]) => `<a class="tl" href="${u}" target="_blank" rel="noopener">${esc(k)} ${I.arrow}</a>`).join(' ');
+    modal(`<div class="mprof"><div class="ph">${ph}</div><div class="bd">
+      <span class="eyebrow">${f.founder ? 'Co-founder · ' : ''}EVO faculty</span>
+      <h3>${esc(f.name)}</h3><div class="role">${esc(f.subject)} · ${esc(f.levels.join(', '))}</div>
+      <p class="lead" style="font-size:16px">${esc(f.bio)}</p>
+      <dl>${dl}</dl>
+      <div class="btn-row"><a class="btn primary" href="/register?teacher=${f.id}">Register with ${esc(f.short.replace('Sir ', 'Sir '))}</a>
+      <a class="btn ghost" href="${wa('Assalam-o-Alaikum, I would like to ask about ' + f.short + '’s ' + f.subject + ' classes at EVO.')}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:20px">${links}</div>
+      <p class="src">Details from ${esc(f.short)}’s and EVO’s own published pages.</p></div></div>`, 'prof');
+  }
+  window.EVOfaculty = facultyModal;
+
+  function videoModal(src, title, sub) {
+    modal(`<div class="mvid"><video src="${src}" autoplay muted loop playsinline controls></video><div class="cap"><div><span class="eyebrow">Inside EVO</span><div class="d4" style="margin-top:6px">${esc(title)}</div>${sub ? `<div class="small">${esc(sub)}</div>` : ''}</div><a class="btn sm primary" href="/register">Register</a></div></div>`, 'vid');
+  }
+  window.EVOvideo = videoModal;
+
+  /* ---------- pop panels (menu / sign-in) ---------- */
+  function setupPops() {
+    const scrim = document.createElement('div'); scrim.className = 'pop-scrim'; document.body.appendChild(scrim);
+    const closeAll = () => { $$('.pop.open').forEach(p => p.classList.remove('open')); $$('[data-pop]').forEach(b => b.setAttribute('aria-expanded', 'false')); scrim.classList.remove('on'); };
+    $$('[data-pop]').forEach(b => b.addEventListener('click', e => {
+      e.preventDefault(); const p = $('#' + b.dataset.pop); if (!p) return; const was = p.classList.contains('open'); closeAll();
+      if (!was) { p.classList.add('open'); b.setAttribute('aria-expanded', 'true'); scrim.classList.add('on'); Snd.open(); }
+    }));
+    scrim.addEventListener('click', closeAll);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); closeModal(); closeBot(); } });
+    $$('.pop a').forEach(a => a.addEventListener('click', closeAll));
+  }
+
+  /* ---------- nav: hide on scroll down, colour by section ---------- */
+  function setupNav() {
+    const nav = $('.nav'); if (!nav) return; let last = 0;
+    const update = () => {
+      const y = window.scrollY;
+      nav.classList.toggle('hide', y > 240 && y > last + 4 && !$('.pop.open'));
+      if (y < last - 4 || y < 240) nav.classList.remove('hide');
+      last = y;
+      const probe = document.elementsFromPoint(window.innerWidth / 2, 40).find(el => el.closest && el.closest('[data-tone]') && !el.closest('.nav'));
+      const host = probe ? probe.closest('[data-tone]') : null;
+      nav.classList.toggle('on-paper', host ? host.dataset.tone === 'paper' : !document.body.dataset.tone || document.body.dataset.tone === 'paper');
+    };
+    update(); window.addEventListener('scroll', update, { passive: true });
+  }
+
+  /* ---------- reveals ---------- */
+  function setupReveal() {
+    $$('.split-l').forEach(el => { if (el.dataset.done) return; el.dataset.done = 1;
+      const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) frag.appendChild(document.createTextNode(w)); else { const s = document.createElement('span'); s.className = 'w'; s.innerHTML = `<span>${esc(w)}</span>`; frag.appendChild(s); } });
+        c.replaceWith(frag); } else if (c.nodeType === 1 && !c.classList.contains('w')) walk(c); }); };
+      walk(el); $$('.w>span', el).forEach((s, i) => s.style.transitionDelay = (i * 0.045) + 's'); });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    $$('[data-rv],.split-l,.shot').forEach(el => {
+      const r = el.getBoundingClientRect(); if (r.top < innerHeight * .95 && r.bottom > 0 && el.closest('.hero,.phero,.auth')) { el.classList.add('in'); return; }
+      io.observe(el);
+    });
+    $$('[data-rv-group]').forEach(g => $$('[data-rv]', g).forEach((el, i) => el.style.transitionDelay = (i * 0.08) + 's'));
+  }
+
+  /* ---------- smooth scroll ---------- */
+  function setupScroll() {
+    if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: .95, touchMultiplier: 1.4 });
+    window.__lenis = lenis;
+    if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+    else { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+    $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length < 2) return; const t = $(id); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { offset: -70 }); }));
+  }
+
+  /* ---------- campus tiles / events ---------- */
+  function setupTiles() {
+    $$('.tile[data-video],.ev[data-video]').forEach(t => {
+      const src = t.dataset.video; let v = null;
+      const hover = matchMedia('(hover:hover)').matches;
+      if (hover && t.classList.contains('tile')) {
+        t.addEventListener('mouseenter', () => { if (!v) { v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.src = src; t.insertBefore(v, t.firstChild.nextSibling); }
+          v.play().then(() => t.classList.add('playing')).catch(() => {}); Snd.tick(); });
+        t.addEventListener('mouseleave', () => { if (v) { v.pause(); t.classList.remove('playing'); } });
+      }
+      t.addEventListener('click', () => videoModal(src, t.dataset.title || '', t.dataset.sub || ''));
+      t.setAttribute('tabindex', '0'); t.setAttribute('role', 'button');
+      t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } });
+    });
+    $$('[data-faculty]').forEach(el => { el.setAttribute('tabindex', el.getAttribute('tabindex') || '0');
+      el.addEventListener('click', e => { if (e.target.closest('a[href]:not([data-faculty])')) return; e.preventDefault(); facultyModal(el.dataset.faculty); });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') facultyModal(el.dataset.faculty); }); });
+    $$('[data-rail]').forEach(ctl => { const rail = $(ctl.dataset.rail); if (!rail) return;
+      $$('button', ctl).forEach(b => b.addEventListener('click', () => { const w = rail.firstElementChild ? rail.firstElementChild.getBoundingClientRect().width + 18 : 320; rail.scrollBy({ left: (b.dataset.dir === 'prev' ? -1 : 1) * w, behavior: 'smooth' }); })); });
+    // drag-to-scroll rails on desktop
+    $$('.rail,.life').forEach(r => { let d = false, x0, s0, moved = false;
+      r.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; d = true; moved = false; x0 = e.clientX; s0 = r.scrollLeft; });
+      addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; r.scrollLeft = s0 - dx; });
+      addEventListener('pointerup', () => { d = false; });
+      r.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true); });
+  }
+
+  /* ---------- chatbot (compact panel) ---------- */
+  let botEl, botBtn;
+  const closeBot = () => { if (botEl && botEl.classList.contains('open')) { botEl.classList.remove('open'); botBtn.setAttribute('aria-expanded', 'false'); Snd.close(); } };
+  function setupBot() {
+    botBtn = document.createElement('button'); botBtn.className = 'bot-btn'; botBtn.setAttribute('aria-label', 'Ask EVO'); botBtn.setAttribute('aria-expanded', 'false');
+    botBtn.innerHTML = I.chat + '<span class="badge"></span>';
+    botEl = document.createElement('div'); botEl.className = 'bot'; botEl.setAttribute('role', 'dialog'); botEl.setAttribute('aria-label', 'EVO assistant');
+    botEl.innerHTML = `<div class="bot-h"><div class="av"><img src="/assets/img/evo-mark.png" alt=""></div><div><b>Ask EVO</b><small>Answers from EVO’s own pages</small></div><button class="ib" aria-label="Close">${I.close}</button></div>
+      <div class="bot-m" aria-live="polite"></div>
+      <div class="bot-q"></div>
+      <form class="bot-f"><label class="sr" for="bot-in">Your question</label><input id="bot-in" autocomplete="off" placeholder="Ask about subjects, teachers, timings…"><button aria-label="Send">${I.send}</button></form>`;
+    document.body.append(botBtn, botEl);
+    const m = $('.bot-m', botEl), q = $('.bot-q', botEl), f = $('.bot-f', botEl), inp = $('input', botEl);
+    const say = (html, who = 'b') => { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; m.appendChild(d); m.scrollTop = m.scrollHeight; };
+    const chips = list => { q.innerHTML = list.map(c => `<button type="button">${c}</button>`).join(''); };
+    const fac = C.faculty || [];
+    const T = n => fac.find(x => x.id === n);
+    const reply = text => {
+      const s = text.toLowerCase();
+      const has = (...w) => w.some(x => s.includes(x));
+      for (const f of fac) { const k = [f.subject.toLowerCase(), f.name.toLowerCase().split(' ').slice(-1)[0], f.name.toLowerCase().split(' ')[0]];
+        if (f.id === 'arsalan') k.push('pak', 'pakistan', 'history', 'geography', 'am ');
+        if (f.id === 'zaid') k.push('math', 'maths');
+        if (f.id === 'osama') k.push('econobuz');
+        if (f.id === 'daniyal') k.push('econ');
+        if (has(...k)) return `<b>${esc(f.subject)}</b> is taught by <b>${esc(f.short)}</b>${f.founder ? ' (co-founder)' : ''}. ${esc(f.bio)}<br><a href="#" data-fac="${f.id}">Open his profile</a>`; }
+      if (has('where', 'location', 'address', 'map', 'bahadurabad', 'campus')) return `EVO’s campus is in <b>${esc(C.area)}</b>. Message the front desk for the pin: <a href="${wa('Assalam-o-Alaikum, please share EVO Institute’s location.')}" target="_blank" rel="noopener">WhatsApp ${esc(C.phone)}</a>, or see the <a href="/contact">visit page</a>.`;
+      if (has('fee', 'price', 'cost', 'charges')) return `Fees are shared directly by the front desk, per subject and batch. <a href="${wa('Assalam-o-Alaikum, please share the fee details for EVO Institute.')}" target="_blank" rel="noopener">Ask on WhatsApp</a>.`;
+      if (has('morning')) return `EVO is launching an <b>O Level Morning Program</b>: one structured day with all O Level subjects, regular assessments, past papers and an academic desk, plus sports and activities, so students aren’t stuck between school, academy and assignments. <a href="/programmes#morning">Read more</a>.`;
+      if (has('online', 'nexgen', 'zoom')) return `Online classes run through <b>NexGen-Ed</b>, EVO’s online partner. WhatsApp <a href="${wa('Assalam-o-Alaikum, I want to ask about online classes at NexGen-Ed.', true)}" target="_blank" rel="noopener">${esc(C.onlinePhone)}</a>.`;
+      if (has('register', 'admission', 'enrol', 'enroll', 'join', 'apply')) return `You can register in a few steps on the <a href="/register">registration page</a> (it writes the WhatsApp message for you), or fill EVO’s <a href="${C.googleForm}" target="_blank" rel="noopener">official form</a>.`;
+      if (has('timing', 'time', 'schedule', 'days', 'when')) return `Published timings: <b>English</b> with Sir Xahid Anwar, Fri 6:00 pm and Sat 2:00 pm. <b>Economics online</b> (Sir Daniyal Aslam): O Level/IGCSE Mon, Wed, Fri 7:15–8:00 pm. For other batches, <a href="${wa('Assalam-o-Alaikum, please share the class timings.')}" target="_blank" rel="noopener">ask the front desk</a>.`;
+      if (has('checker', ' ai', 'ai ', 'mark my', 'check my')) return `The <a href="/ai-checker">AI checker</a> marks a typed answer or photos of your working the way a Cambridge mark scheme would: the mark, what earned it, what was missed and a model answer.`;
+      if (has('portal', 'login', 'sign in', 'demo', 'parent', 'attendance', 'result')) return `There are three portals: <a href="/portal">students</a>, <a href="/parent">parents</a> and <a href="/teachers">teachers</a>. Want to try it? <a href="/register#demo">Create a demo student account</a> and you’ll be signed straight in.`;
+      if (has('junior', 'grade', 'class 1', 'kids')) return `EVO’s signage lists <b>Junior (Grade 1–9)</b> alongside O and A Levels. <a href="${wa('Assalam-o-Alaikum, I want to ask about the Junior (Grade 1–9) classes.')}" target="_blank" rel="noopener">Ask about Junior batches</a>.`;
+      if (has('subject', 'teacher', 'faculty', 'sir ')) return 'Subjects and teachers: ' + fac.map(f => `<a href="#" data-fac="${f.id}">${esc(f.subject)} · ${esc(f.short)}</a>`).join(', ') + '. Physics and Chemistry are taught too; ask the front desk for those batches.';
+      if (has('sport', 'trip', 'event', 'futsal', 'tournament')) return `Life at EVO: the Titan Sports Fest 4.0 trophy, an indoor table-tennis and foosball tournament, futsal team training, field trips and more. <a href="/campus#life">See it</a>.`;
+      if (has('hi', 'hello', 'salam', 'aoa', 'hey')) return 'Wa alaikum assalam! Ask me about subjects, teachers, timings, the Morning Program, online classes or registration.';
+      return `I’m not sure about that one. The front desk can answer it: <a href="${wa('Assalam-o-Alaikum, ' + text)}" target="_blank" rel="noopener">send it on WhatsApp</a>.`;
+    };
+    let greeted = false;
+    const open = () => { botEl.classList.add('open'); botBtn.setAttribute('aria-expanded', 'true'); $('.badge', botBtn) && $('.badge', botBtn).remove(); Snd.open();
+      if (!greeted) { greeted = true; say('Assalam-o-Alaikum! I’m EVO’s assistant. What would you like to know?'); chips(['Subjects & teachers', 'Timings', 'Morning Program', 'Online classes', 'Location', 'Register', 'Try the portal']); }
+      setTimeout(() => inp.focus(), 250); };
+    botBtn.addEventListener('click', () => botEl.classList.contains('open') ? closeBot() : open());
+    $('.bot-h .ib', botEl).addEventListener('click', closeBot);
+    const ask = t => { if (!t.trim()) return; say(esc(t), 'u'); Snd.tick(); const ty = document.createElement('div'); ty.className = 'msg b typing'; ty.innerHTML = '<i></i><i></i><i></i>'; m.appendChild(ty); m.scrollTop = m.scrollHeight;
+      setTimeout(() => { ty.remove(); say(reply(t)); Snd.click(); }, 520); };
+    f.addEventListener('submit', e => { e.preventDefault(); ask(inp.value); inp.value = ''; });
+    q.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent === 'Try the portal' ? 'portal demo' : b.textContent); });
+    m.addEventListener('click', e => { const a = e.target.closest('[data-fac]'); if (a) { e.preventDefault(); facultyModal(a.dataset.fac); } });
+    $$('[data-bot]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(); }));
+  }
+
+
+  /* ---------- 3D card systems: tilt + sheen, raked deck, arc wheel ---------- */
+  function setupFX() {
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    $$('[data-tilt]').forEach(el => {
+      if (!el.querySelector(':scope > .sheen')) { const s = document.createElement('span'); s.className = 'sheen'; el.appendChild(s); }
+      if (!fine) return;
+      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.transform = `perspective(1100px) rotateX(${(.5 - y) * 7}deg) rotateY(${(x - .5) * 9}deg) translateZ(6px)`; el.style.setProperty('--mx', x * 100 + '%'); el.style.setProperty('--my', y * 100 + '%'); });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+    $$('.deck').forEach(d => { [...d.children].forEach((c, i) => c.style.setProperty('--i', i));
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { d.classList.add('in'); setTimeout(() => d.classList.add('set'), 1400); io.disconnect(); } }), { threshold: .25 }); io.observe(d); });
+    $$('.wheel').forEach(w => {
+      const t = w.querySelector('.wt'), items = [...t.children], n = items.length; if (!n) return;
+      const cs = getComputedStyle(w), ww = parseFloat(cs.getPropertyValue('--ww')) || 300;
+      const full = n >= 8, step = full ? 360 / n : 22, r = Math.round((ww / 2 + 30) / Math.tan(step * Math.PI / 360));
+      let rot = 0, target = 0, drag = false, x0 = 0, r0 = 0, moved = false, idle = 0, vis = false;
+      const minR = 0, maxR = (n - 1) * step;
+      t.style.transform = `translateZ(${-r}px)`;
+      const layout = () => { let best = null, bd = 1e9;
+        items.forEach((el, i) => { const a = i * step - rot, ad = Math.abs(((a % 360) + 540) % 360 - 180);
+          el.style.transform = `rotateY(${a}deg) translateZ(${r}px)`;
+          const far = full ? ad : Math.abs(a); el.style.opacity = far > 80 ? 0 : String(1 - far / 110); el.style.filter = `blur(${Math.min(4, far / 18)}px)`;
+          el.style.pointerEvents = far > 60 ? 'none' : ''; if (far < bd) { bd = far; best = el; } });
+        items.forEach(el => el.classList.toggle('front', el === best)); };
+      const tick = () => { if (!drag) { if (vis && performance.now() - idle > 3500) target += full ? .04 : 0; if (!full) target = Math.max(minR, Math.min(maxR, target)); }
+        rot += (target - rot) * .09; layout(); requestAnimationFrame(tick); };
+      new IntersectionObserver(es => vis = es[0].isIntersecting).observe(w);
+      w.addEventListener('pointerdown', e => { drag = true; moved = false; x0 = e.clientX; r0 = target; idle = performance.now(); });
+      addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) moved = true; target = r0 - dx * (step / ww) * 1.1; });
+      addEventListener('pointerup', () => { if (!drag) return; drag = false; idle = performance.now(); target = Math.round(target / step) * step; if (!full) target = Math.max(minR, Math.min(maxR, target)); });
+      w.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); return; } const el = e.target.closest('.wt > *'); if (el && !el.classList.contains('front')) { e.stopPropagation(); e.preventDefault(); target = items.indexOf(el) * step; idle = performance.now(); } }, true);
+      const ctl = document.querySelector(`[data-wheel="#${w.id}"]`); if (ctl) $$('button', ctl).forEach(b => b.addEventListener('click', () => { target = Math.round(target / step) * step + (b.dataset.dir === 'prev' ? -step : step); if (!full) target = Math.max(minR, Math.min(maxR, target)); idle = performance.now(); }));
+      if (!full) { target = rot = Math.floor((n - 1) / 2) * step; }
+      layout(); tick();
+    });
+  }
+
+  /* ---------- cookie note ---------- */
+  function setupCookie() {
+    if (store.get('evo-cookie', false)) return;
+    const c = document.createElement('div'); c.className = 'cookie card';
+    c.innerHTML = `<span class="eyebrow">No tracking</span><p>This site only remembers your sound setting and, if you try the portal, your demo account on this device.</p><div class="btn-row"><button class="btn sm primary" data-ok>Okay</button><button class="btn sm ghost" data-snd>Sound off</button></div>`;
+    document.body.appendChild(c); upgradeButtons(c); setTimeout(() => c.classList.add('on'), 1600);
+    c.addEventListener('click', e => { if (e.target.closest('[data-snd]')) { if (Snd.on) Snd.toggle(); } if (e.target.closest('button')) { store.set('evo-cookie', true); c.remove(); } });
+  }
+
+  /* ---------- global sound hooks ---------- */
+  function setupSounds() {
+    $$('.snd').forEach(b => b.addEventListener('click', () => { const on = Snd.toggle(); toast(on ? 'Sound on' : 'Sound off', 1400); }));
+    document.addEventListener('click', e => { if (e.target.closest('.btn,.ib,.opt,.tabs button,.side nav button,.app-dock button,summary')) Snd.click(); });
+    let lastHover = null;
+    document.addEventListener('pointerover', e => { const b = e.target.closest('.btn,.links a,.pop-list a'); if (b && b !== lastHover && e.pointerType === 'mouse') { lastHover = b; Snd.tick(); } });
+  }
+
+  /* ---------- fill config values ---------- */
+  function fillConfig() {
+    $$('[data-c]').forEach(el => { const v = C[el.dataset.c]; if (v) el.textContent = v; else if (el.dataset.hideEmpty !== undefined) el.remove(); });
+    $$('[data-wa]').forEach(a => { a.href = wa(a.dataset.wa || '', a.dataset.online !== undefined); a.target = '_blank'; a.rel = 'noopener'; });
+    $$('[data-tel]').forEach(a => { const n = a.dataset.tel === 'online' ? C.onlinePhone : a.dataset.tel === '2' ? C.phone2 : C.phone; a.href = 'tel:+92' + n.replace(/\D/g, '').replace(/^0/, ''); });
+    $$('[data-form]').forEach(a => { a.href = C.googleForm; a.target = '_blank'; a.rel = 'noopener'; });
+    $$('.yr').forEach(e => e.textContent = new Date().getFullYear());
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    upgradeButtons(); fillConfig(); setupPops(); setupNav(); setupScroll(); setupReveal(); setupTiles(); setupFX(); setupBot(); setupSounds(); setupCookie();
+    document.documentElement.classList.add('ready');
+    const pre = document.getElementById('pre');
+    if (pre) { const go = () => { pre.classList.add('done'); try { sessionStorage.setItem('evo-pre', '1'); } catch (e) {} setTimeout(() => pre.remove(), 1300); };
+      if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', () => setTimeout(go, 900)); setTimeout(go, 3500); }
+  });
+  window.EVOstore = store; window.EVOesc = esc;
+})();

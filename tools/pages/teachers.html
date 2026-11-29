@@ -1,0 +1,34 @@
+<!--{"title":"Teacher desk · EVO Institute","desc":"EVO teacher desk: attendance, marks, AI test approvals, students and announcements. Apply to teach at EVO.","path":"/teachers","tone":"night","id":"teacher","nofoot":true,"scripts":"<script src=\"/assets/js/portal.js?v={{V}}\"></script>"}-->
+<div data-app="teacher">
+<section class="auth" data-tone="night">
+  <div class="auth-side night">
+    <div class="bg"><img src="/assets/img/photos/boardroom.webp" alt=""></div>
+    <span class="eyebrow">EVO Institute · Teacher desk</span>
+    <h1 class="split-l">The teacher <span class="it">desk.</span></h1>
+    <p class="lead" style="max-width:44ch">Take attendance, publish marks, approve AI-checked tests before they go back to students, and post to your classes.</p>
+    <ul><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10l4 4 8-8"/></svg><span><b>Attendance</b>One tap per student</span></li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10l4 4 8-8"/></svg><span><b>Marks</b>Publish to students and parents together</span></li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10l4 4 8-8"/></svg><span><b>AI test approvals</b>Check, change, approve</span></li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10l4 4 8-8"/></svg><span><b>Announcements</b>Straight to your subject</span></li></ul>
+  </div>
+  <div class="auth-main night">
+    <div class="glow" style="width:420px;height:420px;right:-80px;top:10%"></div>
+    <div class="auth-card card n">
+      <span class="eyebrow">Sign in</span>
+      <h2>Welcome <span class="it o">back.</span></h2>
+      <p class="sub">Use the ID and password EVO's front desk gave you.</p>
+      <form class="form" novalidate>
+        <div class="fld"><label for="aid">Teacher ID</label><input class="inp" id="aid" name="id" autocomplete="username" placeholder="T-01" required><span class="er">That ID and password don't match. Check both and try again.</span></div>
+        <div class="fld"><label for="apw">Password</label><div class="pw"><input class="inp" id="apw" name="pw" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" aria-label="Show password"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></svg></button></div></div>
+        <button class="btn primary block">Sign in</button>
+      </form>
+      <div class="demo-cred"><span class="eyebrow" style="color:#ffb27a">Try the preview</span><span>Tap an account to fill it in. Password <code>EVO-DEMO</code>.</span><div class="btn-row" style="gap:6px"><button type="button" class="chip" data-fill="T-01">Sir Zaid Ayaz · T-01</button><button type="button" class="chip" data-fill="T-03">Sir Osama Musani · T-03</button><button type="button" class="chip" data-fill="T-04">Sir Daniyal Aslam · T-04</button></div></div>
+      <div class="or">Not on the faculty yet?</div><a class="btn glass block" href="/register#teach">Apply to teach at EVO</a>
+    </div>
+  </div>
+</section>
+<div class="app hide">
+  <aside class="side"><a class="brand" href="/"><img src="/assets/img/evo-logo-white.png" alt="EVO" style="height:64px;width:auto"></a>
+    <div class="who"></div><nav aria-label="Portal"></nav>
+    <div class="bottom"><a class="btn sm glass block" href="/">Back to the website</a><button class="btn sm ghost block" data-out style="--fg:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)">Sign out</button></div></aside>
+  <section class="main paper" data-tone="paper"></section>
+  <nav class="app-dock" aria-label="Portal"></nav>
+</div>
+</div>

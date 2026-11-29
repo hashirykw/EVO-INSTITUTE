@@ -1,0 +1,48 @@
+<!--{"title":"Campus · Explore EVO Institute in 3D · Bahadurabad, Karachi","desc":"Walk through EVO Institute in 3D: the front desk, prayer area, classrooms, silent study room, boardroom, game zone and Chatakh, the food spot. Bahadurabad, Karachi.","path":"/campus","tone":"night","id":"campus","og":"og-campus","scripts":"<script type=\"module\" src=\"/assets/js/campus-page.js?v={{V}}\"></script>"}-->
+
+<section class="explore night" data-tone="night">
+  <canvas id="exCv" aria-label="3D model of the EVO Institute building"></canvas>
+  <div class="ex-top wrap">
+    <div class="crumbs"><a href="/">EVO</a><span>/</span><span>Campus</span></div>
+    <h1 class="d2">Walk <span class="it o">the building.</span></h1>
+    <p class="small" style="color:#c9ccd9;max-width:44ch">Pick a room. Drag to look around. The walls fold away as you step inside.</p>
+  </div>
+  <nav class="ex-rooms card n" aria-label="Rooms">
+    <div class="ex-fl"><button data-go="ext" class="on">Outside</button><button data-go="map">Ground</button><button data-go="umap">First</button></div>
+    <ol id="exList"></ol>
+  </nav>
+  <article class="ex-card card n" id="exCard" hidden></article>
+  <div class="ex-load" id="exLoad"><span class="eyebrow" style="color:#c9ccd9">Building the campus</span><i></i></div>
+</section>
+
+<section class="sec paper" data-tone="paper">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow">Facilities</span><h2 class="d2 split-l">Everything <span class="it o">under one roof.</span></h2></div><div class="idx">Filmed at EVO<br>Bahadurabad</div></div>
+    <div class="mosaic">{{MOSAIC}}</div>
+  </div>
+</section>
+
+<section class="sec night" data-tone="night">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow">Life at EVO</span><h2 class="d2 split-l">More than <span class="it o">classes.</span></h2></div><div class="idx">Drag<br>to explore</div></div>
+  </div>
+  <div class="rail" data-drag>{{LIFE}}</div>
+</section>
+
+<section class="sec night" data-tone="night" id="visit" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow">Visit</span><h2 class="d2">Come <span class="it o">see it.</span></h2></div><div class="idx">Bahadurabad<br>Karachi</div></div>
+    <div class="visit">
+      <div class="map" data-rv><span class="pin chip"><span class="dot"></span>EVO Institute · Bahadurabad</span><iframe title="Map of Bahadurabad, Karachi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=EVO%20Institute%2C%20Bahadurabad%2C%20Karachi&amp;z=15&amp;output=embed"></iframe></div>
+      <div data-rv>
+        <div class="cl">
+          <a data-wa="" href="#"><span><span class="k">Campus · WhatsApp</span><span class="v">0323 2288077</span></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a>
+          <a data-tel="2" href="#"><span><span class="k">Campus · Call</span><span class="v">0326 2005533</span></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a>
+          <a data-wa="" data-online="" href="#"><span><span class="k">Online · NexGen-Ed</span><span class="v">0300 2282797</span></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a>
+          <a href="https://www.instagram.com/evo.institute/" target="_blank" rel="noopener"><span><span class="k">Instagram</span><span class="v">@evo.institute</span></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a>
+        </div>
+        <div class="btn-row" style="margin-top:20px"><a class="btn primary" href="/register">Register now</a><a class="btn glass" data-form="" href="#">Official form</a></div>
+      </div>
+    </div>
+  </div>
+</section>

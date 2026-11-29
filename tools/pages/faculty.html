@@ -1,0 +1,44 @@
+<!--{"title":"Faculty · Zaid Ayaz, Arsalan Musani, Osama Musani, Daniyal Aslam, Xahid Anwar & more · EVO Institute","desc":"Meet EVO Institute's faculty: founders Mohammad Zaid Ayaz (Mathematics), Arsalan Musani (Pakistan Studies) and Osama Musani (Business), with Daniyal Aslam (Economics), Sir Xahid Anwar (English) and Ghulam Nabi Kholia (Accounting).","path":"/faculty","tone":"night","id":"faculty","og":"og-faculty"}-->
+
+<section class="phero night" data-tone="night" style="overflow:hidden">
+  <div class="chev"></div>
+  <div class="glow" style="width:640px;height:640px;right:-8%;top:-10%"></div>
+  <div class="bigbg" aria-hidden="true">FACULTY</div>
+  <div class="wrap">
+    <div class="crumbs"><a href="/">EVO</a><span>/</span><span>Faculty</span></div>
+    <div class="row">
+      <div><h1 class="d1 split-l">The people <span class="it o">at the board.</span></h1>
+      <p class="lead" data-rv style="margin-top:22px">Three founders who still teach, and the teachers around them. Tap any card for the profile: what they teach, the syllabus codes, timings where they've been published, and where to find them.</p></div>
+      <div class="frame n" data-rv><span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span>
+        <div class="shot" style="aspect-ratio:4/3.2"><img src="/assets/img/photos/boardroom.webp" alt="EVO's faculty around the boardroom table" ><div class="cells">{{CELLS}}</div><span class="cap chip">EVO boardroom</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec paper" data-tone="paper">
+  <div class="wrap">
+    <div class="filters" id="facFilters" role="toolbar" aria-label="Filter faculty">{{FAC_FILTERS}}</div>
+    <div class="people all" id="facGrid">{{FACULTY_GRID}}</div>
+    <p class="small" style="margin-top:22px">Physics, Chemistry, A Level Urdu and Junior batches are taught at EVO too; their teachers will be added here as EVO confirms them.</p>
+  </div>
+</section>
+
+<section class="sec paper paper-2" data-tone="paper">
+  <div class="wrap">
+    <div class="split r">
+      <div>
+        <span class="eyebrow">Teach at EVO</span>
+        <h2 class="d2" style="margin:16px 0 18px">Want to join <span class="it o">the faculty?</span></h2>
+        <p class="lead">Send your subject, levels and experience. The application goes straight to EVO's founders on WhatsApp, and you get your own teacher desk once you're on board.</p>
+        <div class="btn-row"><a class="btn primary" href="/register#teach">Apply to teach</a><a class="btn ghost" href="/teachers">Teacher desk</a></div>
+      </div>
+      <div class="frame" data-rv><span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span><div class="shot" style="aspect-ratio:4/3"><img src="/assets/img/photos/lecture-hall.webp" alt="A full lecture at EVO" loading="lazy" style="object-position:50% 40%"><div class="cells">{{CELLS}}</div></div></div>
+    </div>
+  </div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const bar=document.getElementById('facFilters');if(!bar)return;
+bar.addEventListener('click',e=>{const b=e.target.closest('.opt-b');if(!b)return;bar.querySelectorAll('.opt-b').forEach(x=>x.classList.toggle('on',x===b));
+const f=b.dataset.f;document.querySelectorAll('#facGrid .person').forEach(p=>{const show=f==='*'||(f==='founders'?p.dataset.founder==='1':p.dataset.sub===f);p.classList.toggle('gone',!show);if(show){p.classList.add('in')}});window.EVOSnd&&EVOSnd.click();});
+const q=new URLSearchParams(location.search).get('t');if(q&&window.EVOfaculty)setTimeout(()=>EVOfaculty(q),400);});
+</script>

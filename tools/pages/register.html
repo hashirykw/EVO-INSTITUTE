@@ -1,0 +1,95 @@
+<!--{"title":"Register · Admissions, demo account & teach at EVO · EVO Institute","desc":"Register at EVO Institute in Bahadurabad, Karachi: pick your level, subjects and teachers, create a demo student account to try the portal, or apply to teach at EVO.","path":"/register","tone":"night","id":"register","scripts":"<script src=\"/assets/js/portal.js?v={{V}}\"></script><script src=\"/assets/js/register.js?v={{V}}\"></script>"}-->
+
+<section class="phero night" data-tone="night">
+  <div class="glow" style="width:620px;height:620px;right:-6%;top:-12%"></div>
+  <div class="bigbg" aria-hidden="true">Admissions</div>
+  <div class="wrap">
+    <div class="crumbs"><a href="/">EVO</a><span>/</span><span>Register</span></div>
+    <div class="row">
+      <h1 class="d1 split-l">Join <span class="it o">EVO.</span></h1>
+      <div data-rv><p class="lead">Register for a batch, try the portal with a demo account, or apply to teach. Every form here ends in a ready-written WhatsApp message for EVO's front desk.</p></div>
+    </div>
+    <div class="tabs reg-tabs" role="tablist" style="max-width:720px;margin-top:40px" data-rv>
+      <button role="tab" data-t="admit" class="on">Admission</button><button role="tab" data-t="demo">Demo account</button><button role="tab" data-t="teach">Teach at EVO</button><span class="ink"></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec paper" data-tone="paper" style="padding-top:60px">
+  <div class="wrap">
+    <!-- ADMISSION -->
+    <div class="reg-pane on" id="admit">
+      <div class="grid g21" style="align-items:start">
+        <div class="card pane" style="padding:34px">
+          <ol class="stepper"><li class="on"><b>01</b><span>Level</span></li><li><b>02</b><span>Subjects</span></li><li><b>03</b><span>Mode</span></li><li><b>04</b><span>Details</span></li><li><b>05</b><span>Send</span></li></ol>
+          <form id="admitF" novalidate>
+            <div class="stp on" data-s="1"><h3 class="d4" style="margin-bottom:18px">Which level?</h3>
+              <div class="opts"><label class="opt"><input type="radio" name="level" value="O Level" checked><span>O Level</span></label><label class="opt"><input type="radio" name="level" value="IGCSE"><span>IGCSE</span></label><label class="opt"><input type="radio" name="level" value="AS Level"><span>AS Level</span></label><label class="opt"><input type="radio" name="level" value="A2 Level"><span>A2 Level</span></label><label class="opt"><input type="radio" name="level" value="Junior (Grade 1–9)"><span>Junior (Grade 1–9)</span></label><label class="opt"><input type="radio" name="level" value="O Level Morning Program"><span>O Level Morning Program</span></label></div></div>
+            <div class="stp" data-s="2"><h3 class="d4" style="margin-bottom:6px">Subjects &amp; teachers</h3><p class="small" style="margin-bottom:18px">Pick every subject you want. The teacher is shown where EVO has published one.</p><div class="opts" id="subOpts"></div></div>
+            <div class="stp" data-s="3"><h3 class="d4" style="margin-bottom:18px">How will you study?</h3>
+              <div class="opts"><label class="opt"><input type="radio" name="mode" value="Physical, at EVO Bahadurabad" checked><span>Physical · EVO campus</span></label><label class="opt"><input type="radio" name="mode" value="Online, through NexGen-Ed"><span>Online · NexGen-Ed</span></label><label class="opt"><input type="radio" name="mode" value="Not sure yet"><span>Not sure yet</span></label></div></div>
+            <div class="stp" data-s="4"><h3 class="d4" style="margin-bottom:18px">Your details</h3>
+              <div class="form"><div class="f2"><div class="fld"><label for="rN">Student name</label><input class="inp" id="rN" name="name" required autocomplete="name"><span class="er">Add the student's name.</span></div><div class="fld"><label for="rP">WhatsApp number</label><input class="inp" id="rP" name="phone" required inputmode="tel" placeholder="03xx xxxxxxx"><span class="er">Add a number we can reach.</span></div></div>
+              <div class="f2"><div class="fld"><label for="rS">School</label><input class="inp" id="rS" name="school"></div><div class="fld"><label for="rG">Parent / guardian</label><input class="inp" id="rG" name="parent"></div></div>
+              <div class="fld"><label for="rM">Anything else?</label><textarea class="inp" id="rM" name="note" placeholder="Batch preference, timing, a question for a teacher…"></textarea></div></div></div>
+            <div class="stp" data-s="5"><h3 class="d4" style="margin-bottom:14px">Ready to send</h3><div class="ans" id="rSum" style="white-space:pre-line;font-size:14.5px"></div>
+              <div class="btn-row" style="margin-top:18px"><a class="btn primary" id="rSend" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn ghost" data-form href="#">Or use EVO's form</a></div></div>
+            <div class="btn-row" style="margin-top:28px;justify-content:space-between"><button type="button" class="btn ghost sm" id="rBack">Back</button><button type="button" class="btn sm" id="rNext">Continue</button></div>
+          </form>
+        </div>
+        <aside class="card pane" data-tilt style="padding:30px">
+          <span class="eyebrow">What happens next</span>
+          <div class="list" style="margin-top:14px">
+            <div class="it"><span class="ico"><b style="font-family:var(--f-display);font-size:18px">1</b></span><div><b>You send the message</b><small>It opens WhatsApp with everything filled in.</small></div><span></span></div>
+            <div class="it"><span class="ico"><b style="font-family:var(--f-display);font-size:18px">2</b></span><div><b>The front desk replies</b><small>Batch, timings and fee for your subjects.</small></div><span></span></div>
+            <div class="it"><span class="ico"><b style="font-family:var(--f-display);font-size:18px">3</b></span><div><b>Your portal login</b><small>Student ID, password and a Parent ID.</small></div><span></span></div>
+          </div>
+          <hr class="rule" style="margin:18px 0">
+          <p class="small">Campus <a class="tl" data-wa href="#">0323 2288077</a> · Online <a class="tl" data-wa data-online href="#">0300 2282797</a></p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- DEMO -->
+    <div class="reg-pane" id="demo">
+      <div class="grid g21" style="align-items:start">
+        <div class="card pane" style="padding:34px">
+          <span class="eyebrow">Demo student account</span><h2 class="d3" style="margin:12px 0 10px">Look inside <span class="it o">the portal.</span></h2>
+          <p class="lead" style="font-size:16px">Make a demo account in under a minute. You'll get a Student ID, a password and a Parent ID, and you'll be signed straight in. Everything stays on this device.</p>
+          <form id="demoF" class="form" style="margin-top:20px" novalidate>
+            <div class="f2"><div class="fld"><label for="dN">Your name</label><input class="inp" id="dN" required placeholder="e.g. Ayaan Shaikh"><span class="er">Add a name.</span></div>
+            <div class="fld"><label for="dL">Level</label><select class="inp" id="dL"><option>O Level</option><option>IGCSE</option><option>A Level</option></select></div></div>
+            <div class="fld"><span class="lbl-m">Subjects</span><div class="opts" id="dSubs"></div></div>
+            <button class="btn primary">Create my demo account</button>
+          </form>
+        </div>
+        <aside class="card n pane" id="demoOut" style="padding:30px;color:#e9ebf5;background:linear-gradient(160deg,#121540,#07081a)">
+          <span class="eyebrow" style="color:#c9ccd9">You'll get</span>
+          <div class="list" style="margin-top:14px">
+            <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">ID</span><div><b>Student ID</b><small style="color:#aeb3cf">Numbered in signup order</small></div><span></span></div>
+            <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">PW</span><div><b>A password</b><small style="color:#aeb3cf">EVO-year-four digits</small></div><span></span></div>
+            <div class="it" style="border-color:rgba(255,255,255,.1)"><span class="ico">P</span><div><b>A Parent ID</b><small style="color:#aeb3cf">So a parent can see the parent portal</small></div><span></span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- TEACH -->
+    <div class="reg-pane" id="teach">
+      <div class="grid g21" style="align-items:start">
+        <div class="card pane" style="padding:34px">
+          <span class="eyebrow">Teach at EVO</span><h2 class="d3" style="margin:12px 0 10px">Join <span class="it o">the faculty.</span></h2>
+          <form id="teachF" class="form" style="margin-top:14px" novalidate>
+            <div class="f2"><div class="fld"><label for="tN">Full name</label><input class="inp" id="tN" required><span class="er">Add your name.</span></div><div class="fld"><label for="tP">WhatsApp</label><input class="inp" id="tP" required inputmode="tel"><span class="er">Add a number.</span></div></div>
+            <div class="f2"><div class="fld"><label for="tS">Subject</label><input class="inp" id="tS" required placeholder="e.g. Chemistry"><span class="er">Which subject?</span></div><div class="fld"><label for="tY">Years teaching</label><input class="inp" id="tY" type="number" min="0"></div></div>
+            <div class="fld"><span class="lbl-m">Levels</span><div class="opts"><label class="opt"><input type="checkbox" name="tl" value="O Level"><span>O Level</span></label><label class="opt"><input type="checkbox" name="tl" value="IGCSE"><span>IGCSE</span></label><label class="opt"><input type="checkbox" name="tl" value="AS & A2"><span>AS &amp; A2</span></label><label class="opt"><input type="checkbox" name="tl" value="Junior"><span>Junior</span></label></div></div>
+            <div class="fld"><span class="lbl-m">Can teach</span><div class="opts"><label class="opt"><input type="checkbox" name="tm" value="Physical at EVO"><span>Physical at EVO</span></label><label class="opt"><input type="checkbox" name="tm" value="Online on NexGen-Ed"><span>Online on NexGen-Ed</span></label></div></div>
+            <div class="fld"><label for="tX">Experience &amp; links</label><textarea class="inp" id="tX" placeholder="Schools and academies, results, Instagram or YouTube"></textarea></div>
+            <button class="btn primary">Send my application</button>
+          </form>
+        </div>
+        <aside class="card pane" data-tilt style="padding:30px"><span class="eyebrow">Why EVO</span><p class="statement" style="font-size:28px;margin-top:14px">Teachers run EVO. <em>Your subject gets its own desk, portal and AI checker.</em></p></aside>
+      </div>
+    </div>
+  </div>
+</section>

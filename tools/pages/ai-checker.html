@@ -1,0 +1,65 @@
+<!--{"title":"AI Checker · Answers marked the way Cambridge marks · EVO Institute","desc":"EVO's AI checker marks typed answers or photos of your working against the Cambridge mark scheme: the mark, what earned it, what was missed and a full-mark answer. Practice is instant; tests go to your teacher.","path":"/ai-checker","tone":"night","id":"ai-checker","og":"og-checker","scripts":"<script src=\"/assets/js/portal.js?v={{V}}\"></script><script src=\"/assets/js/checker.js?v={{V}}\"></script>"}-->
+
+<section class="phero night" data-tone="night">
+  <div class="glow" style="width:620px;height:620px;right:-6%;top:-12%"></div>
+  <div class="bigbg" aria-hidden="true">Checker</div>
+  <div class="wrap">
+    <div class="crumbs"><a href="/">EVO</a><span>/</span><span>AI Checker</span></div>
+    <div class="row">
+      <div><h1 class="d1 split-l">Marked the way <span class="it o">Cambridge marks.</span></h1>
+        <p class="lead" data-rv style="margin-top:20px">Type an answer or photograph your working. The checker gives the mark, shows what earned it and what was missed, and writes a full-mark answer. Practice comes back straight away; tests go to your teacher first.</p>
+        <div class="btn-row" data-rv><a class="btn primary" href="#workspace">Check an answer</a><button class="btn glass" id="ckSample">See a sample result</button></div></div>
+      <div class="card n pane" data-tilt data-rv style="padding:26px">
+        <div class="tc-top"><span>2281 · Paper 2 · 4 marks</span><span>Sample</span></div>
+        <p style="font-family:var(--f-display);font-size:24px;line-height:1.25;margin:14px 0">Explain why demand for a luxury good may be price inelastic.</p>
+        <div class="ans" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#e9ebf5;font-size:14px">Demand is inelastic because <mark>customers stay with the brand they trust<sup>+1</sup></mark>, so <mark>a higher price only slightly reduces sales<sup>+1</sup></mark>. Also there are <mark>few substitutes<sup>+1</sup></mark> <mark class="x">for it<sup>0</sup></mark>.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="small" style="color:#aeb3cf">Develop the second reason</span><span style="font-family:var(--f-display);font-size:40px">3<small style="font-size:.5em;color:#aeb3cf">/4</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec paper" data-tone="paper">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow">How it works</span><h2 class="d2 split-l">Three steps, <span class="it o">one honest mark.</span></h2></div><div class="idx">Practice · 5 a month<br>Tests · 1 a month</div></div>
+    <div class="steps" data-rv-group>
+      <div class="step" data-rv><div class="n">01</div><h4>Pick the paper</h4><p>Choose your syllabus (2281, 9609, 4024 and the rest), the marks, and paste the question or include it in the photo.</p></div>
+      <div class="step" data-rv><div class="n">02</div><h4>Answer your way</h4><p>Type it, or upload up to six photos or a PDF of your handwritten working. Photos are compressed on your phone first.</p></div>
+      <div class="step" data-rv><div class="n">03</div><h4>Get it marked</h4><p>The mark, each point credited or missed, what cost you marks, a full-mark answer and one thing to do next time.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:40px" data-rv-group>
+      <div class="card pane" data-tilt data-rv style="padding:30px"><span class="eyebrow">Practice</span><h3 class="d3" style="margin:10px 0">Instant</h3><p>Five practice checks a month. Marked strictly to the scheme, back in seconds, saved to your portal.</p></div>
+      <div class="card pane" data-tilt data-rv style="padding:30px"><span class="eyebrow">Tests</span><h3 class="d3" style="margin:10px 0">Teacher-approved</h3><p>One test a month. The AI marks it, your teacher checks or changes the mark in the teacher desk, then it counts.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec paper paper-2" data-tone="paper" id="workspace">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="eyebrow">Workspace</span><h2 class="d2">Check an <span class="it o">answer.</span></h2></div><div class="idx">Class code from<br>your teacher</div></div>
+    <div class="grid g21" style="align-items:start">
+      <form id="ckF" class="card pane form" style="padding:32px" novalidate>
+        <div class="f2"><div class="fld"><label for="ckCode">Class code</label><input class="inp" id="ckCode" placeholder="e.g. EVO26" autocomplete="off"></div>
+        <div class="fld"><label for="ckSyl">Syllabus</label><select class="inp" id="ckSyl">
+          <option value="2281" data-s="Economics">Economics · O Level 2281</option><option value="0455" data-s="Economics">Economics · IGCSE 0455</option><option value="9708" data-s="Economics">Economics · AS &amp; A 9708</option>
+          <option value="7115" data-s="Business">Business · O Level 7115</option><option value="7081" data-s="Business">Business · O Level 7081</option><option value="0450" data-s="Business">Business · IGCSE 0450</option><option value="9609" data-s="Business">Business · AS &amp; A 9609</option>
+          <option value="4024" data-s="Mathematics">Mathematics · O Level 4024</option><option value="0580" data-s="Mathematics">Mathematics · IGCSE 0580</option><option value="9709" data-s="Mathematics">Mathematics · AS &amp; A 9709</option>
+          <option value="2059-P1" data-s="Pakistan Studies">Pakistan Studies · 2059 P1</option><option value="2059-P2" data-s="Pakistan Studies">Pakistan Studies · 2059 P2</option><option value="0448" data-s="Pakistan Studies">Pakistan Studies · IGCSE 0448</option>
+          <option value="1123" data-s="English">English · O Level 1123</option><option value="0500" data-s="English">English · IGCSE 0500</option>
+          <option value="7707" data-s="Accounting">Accounting · O Level 7707</option><option value="9706" data-s="Accounting">Accounting · AS &amp; A 9706</option>
+          <option value="5054" data-s="Physics">Physics · O Level 5054</option><option value="9702" data-s="Physics">Physics · AS &amp; A 9702</option><option value="5070" data-s="Chemistry">Chemistry · O Level 5070</option><option value="9701" data-s="Chemistry">Chemistry · AS &amp; A 9701</option>
+        </select></div></div>
+        <div class="f2"><div class="fld"><label for="ckRef">Question reference</label><input class="inp" id="ckRef" placeholder="e.g. May/June 2025 · P2 · Q3(b)"></div><div class="fld"><label for="ckMax">Marks</label><input class="inp" id="ckMax" type="number" min="1" max="25" value="4"></div></div>
+        <div class="fld"><span class="lbl-m">Check as</span><div class="tabs light" id="ckMode" style="margin:0"><button type="button" class="on" data-v="practice">Practice</button><button type="button" data-v="test">Test</button></div></div>
+        <div class="fld"><label for="ckQ">Question</label><textarea class="inp" id="ckQ" style="min-height:90px" placeholder="Paste the question exactly as it is printed"></textarea></div>
+        <label class="opt"><input type="checkbox" id="ckQinPage"><span>The question is in my photo</span></label>
+        <div class="fld"><span class="lbl-m">Your answer</span><div class="tabs light" id="ckIn" style="margin:0"><button type="button" class="on" data-v="type">Type it</button><button type="button" data-v="photo">Photos / PDF</button></div></div>
+        <div id="ckType"><textarea class="inp" id="ckA" style="min-height:180px" placeholder="Write your answer the way you would in the exam"></textarea></div>
+        <div id="ckPhoto" hidden><div class="drop" id="ckDrop"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 14V3M5 8l5-5 5 5M3 17h14"/></svg><div>Tap to add photos, or drop them here · up to 6 pages</div><input type="file" id="ckFiles" accept="image/*,application/pdf" multiple hidden></div><div class="thumbs" id="ckThumbs"></div></div>
+        <button class="btn primary block" id="ckGo">Mark my answer</button>
+        <p class="small">Signed in to the student portal? Your result is saved there too. No class code yet? Ask your teacher, or <a class="tl" href="/register#demo">try a demo account</a>.</p>
+      </form>
+      <div id="ckOut"><div class="card pane" data-tilt style="padding:30px"><span class="eyebrow">Your result appears here</span><p class="statement" style="font-size:30px;margin-top:14px">The mark, <em>what earned it</em>, what was missed, and what full marks look like.</p></div></div>
+    </div>
+  </div>
+</section>
