@@ -79,9 +79,9 @@ export async function createCampus(canvas, opts = {}) {
     const hz = g.createLinearGradient(0, h * .55, 0, h); hz.addColorStop(0, 'rgba(238,106,18,0)'); hz.addColorStop(.5, 'rgba(238,106,18,.07)'); hz.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hz; g.fillRect(0, 0, w, h);
     for (let x = 0; x <= w; x += 17) { g.fillStyle = x % 85 === 0 ? 'rgba(255,226,190,.09)' : 'rgba(255,226,190,.04)'; g.fillRect(x, 0, 1, h); g.fillRect(0, x, w, 1); }
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,236,214,${rnd(.05, .3)})`; const s = rnd(.6, 1.4); g.fillRect(rnd(0, w), rnd(0, h * .5), s, s); } });
-  const BG_LIGHT = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .66, h * .28, 10, w * .5, h * .55, w * .85); r.addColorStop(0, '#fff2dc'); r.addColorStop(.35, '#f8dfbf'); r.addColorStop(.7, '#efcfa8'); r.addColorStop(1, '#e2bc90'); g.fillStyle = r; g.fillRect(0, 0, w, h);
-    const sun = g.createRadialGradient(w * .7, h * .26, 0, w * .7, h * .26, w * .35); sun.addColorStop(0, 'rgba(255,170,90,.35)'); sun.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = sun; g.fillRect(0, 0, w, h);
-    for (let x = 0; x <= w; x += 17) { g.fillStyle = x % 85 === 0 ? 'rgba(128,92,58,.16)' : 'rgba(128,92,58,.07)'; g.fillRect(x, 0, 1, h); g.fillRect(0, x, w, 1); }
+  const BG_LIGHT = tex(1024, 1024, (g, w, h) => { const r = g.createRadialGradient(w * .66, h * .28, 10, w * .5, h * .55, w * .85); r.addColorStop(0, '#ffffff'); r.addColorStop(.35, '#ffffff'); r.addColorStop(.7, '#fafafa'); r.addColorStop(1, '#f2f2f2'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    const sun = g.createRadialGradient(w * .7, h * .26, 0, w * .7, h * .26, w * .35); sun.addColorStop(0, 'rgba(255,255,255,0)'); sun.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sun; g.fillRect(0, 0, w, h);
+    for (let x = 0; x <= w; x += 17) { g.fillStyle = x % 85 === 0 ? 'rgba(0,0,0,.06)' : 'rgba(0,0,0,.025)'; g.fillRect(x, 0, 1, h); g.fillRect(0, x, w, 1); }
   });
   scene.background = BG_DARK;
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .3;
@@ -100,7 +100,7 @@ export async function createCampus(canvas, opts = {}) {
   const rim = new THREE.DirectionalLight(0xff8a3d, .7); rim.position.set(20, 8, -20); scene.add(rim);
   let isDark = null;
   const applyTheme = () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; if (d === isDark) return; isDark = d;
-    scene.background = d ? BG_DARK : BG_LIGHT; scene.fog.color.set(d ? 0x2e2219 : 0xe9dcc8);
+    scene.background = d ? BG_DARK : null; renderer.setClearColor(0xffffff, 0); scene.fog.color.set(d ? 0x2e2219 : 0xf4f4f4);
     renderer.toneMappingExposure = d ? 1.02 : 1.12;
     hemi.color.set(d ? 0xffe6cc : 0xfff6ea); hemi.groundColor.set(d ? 0x2a1f16 : 0x8a7a66);
     moon.color.set(d ? 0xffcf9e : 0xfff1dc); moon.intensity = d ? 1.75 : 2.6; rim.intensity = d ? .7 : .35;
@@ -463,7 +463,7 @@ export async function createCampus(canvas, opts = {}) {
     camera.lookAt(look);
     root.position.y = 0;
     ring.material.emissiveIntensity = 1.8 + Math.sin(t * 2) * .5;
-    composer ? composer.render() : renderer.render(scene, camera);
+    (composer && isDark) ? composer.render() : renderer.render(scene, camera);
     // which stop is active
     let st = null, best = .045; Object.entries(STOP_P).forEach(([id, p]) => { const d = Math.abs(state.p - p); if (d < best) { best = d; st = id; } });
     if (manual) st = manual.id;
